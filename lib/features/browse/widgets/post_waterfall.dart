@@ -150,7 +150,7 @@ class PostGrid extends ConsumerWidget {
       ),
       firstLoadSkeleton: BrowseSkeleton(preferredTileWidth: width),
       empty:
-          widget.empty ??
+          empty ??
           FrostEmptyState(
             icon: appIcons.empty,
             title: switch ((filtered, collection.request)) {
@@ -168,7 +168,7 @@ class PostGrid extends ConsumerWidget {
         post: post,
         imageRefreshRevision: source.refreshRevision,
         onRefresh: () => unawaited(source.refresh(true)),
-        showFavoriteAction: widget.showFavoriteAction,
+        showFavoriteAction: showFavoriteAction,
         onTap: (tag, preview) => context.pushPost(
           post,
           collection: source.items,
