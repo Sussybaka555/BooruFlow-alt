@@ -636,6 +636,7 @@ frost:
 
 navigation:
   browse: "Browse"
+  favorites: "Favorites"
   search: "Search"
   tags: "Tags"
   backToFirst: "Back to first page"
@@ -645,6 +646,14 @@ navigation:
   searchEmpty: "Find posts by tags"
   downloadsEmpty: "Your downloads appear here"
   settingsEmpty: "Make BooruFlow yours"
+
+favorites:
+  allSources: "All sources"
+  loading: "Loading favorites"
+  loadFailed: "Could not load favorites"
+  empty: "No favorites yet"
+  addToFavorites: "Add to favorites"
+  removeFromFavorites: "Remove from favorites"
 
 settingsV2:
   predictiveBack: "Predictive back"

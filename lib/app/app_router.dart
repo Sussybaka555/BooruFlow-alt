@@ -12,6 +12,7 @@ import 'package:booruflow/features/tags/common_tags_page.dart';
 import 'package:booruflow/features/tags/my_tags_page.dart';
 import 'package:booruflow/features/tags/tags_page.dart';
 import 'package:booruflow/shared/app_navigation.dart';
+import 'package:booruflow/ui/custom/favorites_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:frost_ui/frost_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -131,6 +132,16 @@ class AppRouter {
                         },
                       ),
                     ],
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: AppRoute.favorites.path,
+                    name: AppRoute.favorites.name,
+                    pageBuilder: (context, state) =>
+                        _primaryPage(state, const FavoritesPage()),
                   ),
                 ],
               ),

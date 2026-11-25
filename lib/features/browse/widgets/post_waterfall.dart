@@ -117,11 +117,19 @@ class PostGrid extends ConsumerWidget {
     required this.source,
     required this.controller,
     required this.collection,
+    this.showFavoriteAction = false,
+    this.empty,
     super.key,
   });
   final PostListSource source;
   final FrostWaterfallController controller;
   final CollectionKey collection;
+
+  /// Shows the favorites heart on every card.
+  final bool showFavoriteAction;
+
+  /// Replaces the collection-specific empty state.
+  final Widget? empty;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -141,23 +149,26 @@ class PostGrid extends ConsumerWidget {
         bottom: FrostGap.section,
       ),
       firstLoadSkeleton: BrowseSkeleton(preferredTileWidth: width),
-      empty: FrostEmptyState(
-        icon: appIcons.empty,
-        title: switch ((filtered, collection.request)) {
-          (true, _) => labels.discovery.noFilteredPosts,
-          (_, TagSearchCollectionRequest()) => labels.discovery.noSearchResults,
-          _ => labels.discovery.noFeedPosts,
-        },
-        actionLabel: filtered ? labels.discovery.resetFilters : null,
-        onAction: filtered
-            ? () => ref.read(settingsProvider.notifier).setRatings(const [])
-            : null,
-      ),
+      empty:
+          widget.empty ??
+          FrostEmptyState(
+            icon: appIcons.empty,
+            title: switch ((filtered, collection.request)) {
+              (true, _) => labels.discovery.noFilteredPosts,
+              (_, TagSearchCollectionRequest()) => labels.discovery.noSearchResults,
+              _ => labels.discovery.noFeedPosts,
+            },
+            actionLabel: filtered ? labels.discovery.resetFilters : null,
+            onAction: filtered
+                ? () => ref.read(settingsProvider.notifier).setRatings(const [])
+                : null,
+          ),
       itemBuilder: (context, post, index) => BrowseCard(
         key: ValueKey(post.postKey),
         post: post,
         imageRefreshRevision: source.refreshRevision,
         onRefresh: () => unawaited(source.refresh(true)),
+        showFavoriteAction: widget.showFavoriteAction,
         onTap: (tag, preview) => context.pushPost(
           post,
           collection: source.items,

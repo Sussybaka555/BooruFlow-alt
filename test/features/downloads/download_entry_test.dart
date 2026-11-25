@@ -129,6 +129,7 @@ void main() {
       final shell = tester.widget<FrostShell>(find.byType(FrostShell));
       expect(shell.destinations.map((item) => item.label), [
         'Browse',
+        'Favorites',
         'Tags',
         'Settings',
       ]);
@@ -209,7 +210,7 @@ void main() {
         'done',
       );
       final shell = tester.widget<FrostShell>(find.byType(FrostShell));
-      expect(shell.selectedIndex, 1, reason: 'Tags opened it and stays lit');
+      expect(shell.selectedIndex, 2, reason: 'Tags opened it and stays lit');
       expect(shell.canGoBack, isTrue);
       AppRouter.popRightNavigator();
       await tester.pumpAndSettle();
@@ -234,7 +235,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(AppRouter.currentUri.path, '/downloads');
     expect(AppRouter.currentUri.queryParameters, isEmpty);
-    expect(tester.widget<FrostShell>(find.byType(FrostShell)).selectedIndex, 2);
+    expect(tester.widget<FrostShell>(find.byType(FrostShell)).selectedIndex, 3);
     AppRouter.popRightNavigator();
     await tester.pumpAndSettle();
     expect(AppRouter.currentUri.path, '/settings');

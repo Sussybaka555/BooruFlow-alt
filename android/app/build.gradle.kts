@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.normalllll.booruflow"
+        applicationId = "io.github.normalllll.booruflow.fav"
         minSdk = 26
         targetSdk = 37
         versionCode = flutter.versionCode

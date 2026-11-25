@@ -108,6 +108,9 @@ class TranslationsJa extends Translations
   late final _Translations$navigation$ja navigation =
       _Translations$navigation$ja._(_root);
   @override
+  late final _Translations$favorites$ja favorites =
+      _Translations$favorites$ja._(_root);
+  @override
   late final _Translations$settingsV2$ja settingsV2 =
       _Translations$settingsV2$ja._(_root);
   @override
@@ -1276,6 +1279,8 @@ class _Translations$navigation$ja extends Translations$navigation$en {
   @override
   String get browse => '閲覧';
   @override
+  String get favorites => 'お気に入り';
+  @override
   String get search => '検索';
   @override
   String get tags => 'タグ';
@@ -1293,6 +1298,29 @@ class _Translations$navigation$ja extends Translations$navigation$en {
   String get downloadsEmpty => 'ダウンロードはここに表示されます';
   @override
   String get settingsEmpty => 'BooruFlowを使いやすく';
+}
+
+// Path: favorites
+class _Translations$favorites$ja extends Translations$favorites$en {
+  _Translations$favorites$ja._(TranslationsJa root)
+    : this._root = root,
+      super.internal(root);
+
+  final TranslationsJa _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get allSources => 'すべてのソース';
+  @override
+  String get loading => 'お気に入りを読み込み中';
+  @override
+  String get loadFailed => 'お気に入りを読み込めませんでした';
+  @override
+  String get empty => 'お気に入りはまだありません';
+  @override
+  String get addToFavorites => 'お気に入りに追加';
+  @override
+  String get removeFromFavorites => 'お気に入りから削除';
 }
 
 // Path: settingsV2
@@ -2651,6 +2679,7 @@ extension on TranslationsJa {
           }) => '進捗${progress}%',
           'frost.listSeparator' => '、',
           'navigation.browse' => '閲覧',
+          'navigation.favorites' => 'お気に入り',
           'navigation.search' => '検索',
           'navigation.tags' => 'タグ',
           'navigation.backToFirst' => '最初のページに戻る',
@@ -2660,6 +2689,12 @@ extension on TranslationsJa {
           'navigation.searchEmpty' => 'タグで作品を検索',
           'navigation.downloadsEmpty' => 'ダウンロードはここに表示されます',
           'navigation.settingsEmpty' => 'BooruFlowを使いやすく',
+          'favorites.allSources' => 'すべてのソース',
+          'favorites.loading' => 'お気に入りを読み込み中',
+          'favorites.loadFailed' => 'お気に入りを読み込めませんでした',
+          'favorites.empty' => 'お気に入りはまだありません',
+          'favorites.addToFavorites' => 'お気に入りに追加',
+          'favorites.removeFromFavorites' => 'お気に入りから削除',
           'settingsV2.predictiveBack' => '予測型「戻る」',
           'settingsV2.predictiveBackScope' =>
             'アプリ内の戻る動作をプレビューします。ホーム画面に戻るアニメーションはシステムが制御します。',

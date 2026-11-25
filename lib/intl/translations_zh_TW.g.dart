@@ -110,6 +110,9 @@ class TranslationsZhTw extends Translations
   late final Translations$navigation$zh_TW navigation =
       Translations$navigation$zh_TW.internal(_root);
   @override
+  late final Translations$favorites$zh_TW favorites =
+      Translations$favorites$zh_TW.internal(_root);
+  @override
   late final Translations$settingsV2$zh_TW settingsV2 =
       Translations$settingsV2$zh_TW.internal(_root);
   @override
@@ -1267,6 +1270,8 @@ class Translations$navigation$zh_TW extends Translations$navigation$en {
   @override
   String get browse => '瀏覽';
   @override
+  String get favorites => '收藏';
+  @override
   String get search => '搜尋';
   @override
   String get tags => '標籤';
@@ -1284,6 +1289,29 @@ class Translations$navigation$zh_TW extends Translations$navigation$en {
   String get downloadsEmpty => '下載項目會顯示在這裡';
   @override
   String get settingsEmpty => '依照喜好設定 BooruFlow';
+}
+
+// Path: favorites
+class Translations$favorites$zh_TW extends Translations$favorites$en {
+  Translations$favorites$zh_TW.internal(TranslationsZhTw root)
+    : this._root = root,
+      super.internal(root);
+
+  final TranslationsZhTw _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get allSources => '所有圖源';
+  @override
+  String get loading => '正在載入收藏';
+  @override
+  String get loadFailed => '無法載入收藏';
+  @override
+  String get empty => '尚無收藏';
+  @override
+  String get addToFavorites => '加入收藏';
+  @override
+  String get removeFromFavorites => '取消收藏';
 }
 
 // Path: settingsV2
@@ -2619,6 +2647,7 @@ extension on TranslationsZhTw {
           }) => '已完成 ${progress}%',
           'frost.listSeparator' => '，',
           'navigation.browse' => '瀏覽',
+          'navigation.favorites' => '收藏',
           'navigation.search' => '搜尋',
           'navigation.tags' => '標籤',
           'navigation.backToFirst' => '回到第一頁',
@@ -2628,6 +2657,12 @@ extension on TranslationsZhTw {
           'navigation.searchEmpty' => '用標籤尋找作品',
           'navigation.downloadsEmpty' => '下載項目會顯示在這裡',
           'navigation.settingsEmpty' => '依照喜好設定 BooruFlow',
+          'favorites.allSources' => '所有圖源',
+          'favorites.loading' => '正在載入收藏',
+          'favorites.loadFailed' => '無法載入收藏',
+          'favorites.empty' => '尚無收藏',
+          'favorites.addToFavorites' => '加入收藏',
+          'favorites.removeFromFavorites' => '取消收藏',
           'settingsV2.predictiveBack' => '預測返回',
           'settingsV2.predictiveBackScope' => '預覽 App 內的返回動作；返回主畫面的動畫由系統控制。',
           'settingsV2.background' => '背景材質',

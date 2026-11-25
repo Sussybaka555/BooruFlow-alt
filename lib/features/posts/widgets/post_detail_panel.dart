@@ -19,6 +19,7 @@ import 'package:booruflow/intl/translations.g.dart';
 import 'package:booruflow/shared/app_navigation.dart';
 import 'package:booruflow/src/rust/api/booru_models.dart';
 import 'package:booruflow/ui/custom/download_flight.dart';
+import 'package:booruflow/ui/custom/favorite_toggle_button.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frost_ui/frost_ui.dart';
@@ -230,7 +231,9 @@ class PostDetailActions extends ConsumerWidget {
       children: [
         _download(context, ref, text: downloadText),
         const SizedBox(width: FrostGap.related),
+        FavoriteToggleButton(post: post),
         if (!folded) ...[
+          const SizedBox(width: FrostGap.related),
           if (_canOpenOriginal)
             originalText
                 ? FrostButton.tinted(

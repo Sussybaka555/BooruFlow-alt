@@ -624,6 +624,7 @@ frost:
 
 navigation:
   browse: "瀏覽"
+  favorites: "收藏"
   search: "搜尋"
   tags: "標籤"
   backToFirst: "回到第一頁"
@@ -633,6 +634,14 @@ navigation:
   searchEmpty: "用標籤尋找作品"
   downloadsEmpty: "下載項目會顯示在這裡"
   settingsEmpty: "依照喜好設定 BooruFlow"
+
+favorites:
+  allSources: "所有圖源"
+  loading: "正在載入收藏"
+  loadFailed: "無法載入收藏"
+  empty: "尚無收藏"
+  addToFavorites: "加入收藏"
+  removeFromFavorites: "取消收藏"
 
 settingsV2:
   predictiveBack: "預測返回"

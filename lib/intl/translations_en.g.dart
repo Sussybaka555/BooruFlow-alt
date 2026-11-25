@@ -92,6 +92,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
   );
   late final Translations$navigation$en navigation =
       Translations$navigation$en.internal(_root);
+  late final Translations$favorites$en favorites =
+      Translations$favorites$en.internal(_root);
   late final Translations$settingsV2$en settingsV2 =
       Translations$settingsV2$en.internal(_root);
   late final Translations$settingsDetails$en settingsDetails =
@@ -1700,6 +1702,9 @@ class Translations$navigation$en {
   /// en: 'Browse'
   String get browse => 'Browse';
 
+  /// en: 'Favorites'
+  String get favorites => 'Favorites';
+
   /// en: 'Search'
   String get search => 'Search';
 
@@ -1726,6 +1731,33 @@ class Translations$navigation$en {
 
   /// en: 'Make BooruFlow yours'
   String get settingsEmpty => 'Make BooruFlow yours';
+}
+
+// Path: favorites
+class Translations$favorites$en {
+  Translations$favorites$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'All sources'
+  String get allSources => 'All sources';
+
+  /// en: 'Loading favorites'
+  String get loading => 'Loading favorites';
+
+  /// en: 'Could not load favorites'
+  String get loadFailed => 'Could not load favorites';
+
+  /// en: 'No favorites yet'
+  String get empty => 'No favorites yet';
+
+  /// en: 'Add to favorites'
+  String get addToFavorites => 'Add to favorites';
+
+  /// en: 'Remove from favorites'
+  String get removeFromFavorites => 'Remove from favorites';
 }
 
 // Path: settingsV2
@@ -3322,6 +3354,7 @@ extension on Translations {
           }) => '${progress}% complete',
           'frost.listSeparator' => ', ',
           'navigation.browse' => 'Browse',
+          'navigation.favorites' => 'Favorites',
           'navigation.search' => 'Search',
           'navigation.tags' => 'Tags',
           'navigation.backToFirst' => 'Back to first page',
@@ -3331,6 +3364,12 @@ extension on Translations {
           'navigation.searchEmpty' => 'Find posts by tags',
           'navigation.downloadsEmpty' => 'Your downloads appear here',
           'navigation.settingsEmpty' => 'Make BooruFlow yours',
+          'favorites.allSources' => 'All sources',
+          'favorites.loading' => 'Loading favorites',
+          'favorites.loadFailed' => 'Could not load favorites',
+          'favorites.empty' => 'No favorites yet',
+          'favorites.addToFavorites' => 'Add to favorites',
+          'favorites.removeFromFavorites' => 'Remove from favorites',
           'settingsV2.predictiveBack' => 'Predictive back',
           'settingsV2.predictiveBackScope' => 'Previews returns within the app. Returning to the home screen uses the system animation.',
           'settingsV2.background' => 'Background',

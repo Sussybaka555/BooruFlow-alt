@@ -15,6 +15,7 @@ import 'package:go_router/go_router.dart';
 
 enum AppRoute {
   posts('/'),
+  favorites('/favorites'),
   tags('/tags'),
   about('/about'),
   downloads('/downloads'),
@@ -44,6 +45,10 @@ const appDestinations = <AppDestination>[
     icon: FrostIconData.glyph(BooruFlowIcons.compass),
   ),
   AppDestination(
+    route: AppRoute.favorites,
+    icon: FrostIconData.glyph(BooruFlowIcons.heart),
+  ),
+  AppDestination(
     route: AppRoute.tags,
     icon: FrostIconData.glyph(BooruFlowIcons.tags),
   ),
@@ -56,6 +61,7 @@ const appDestinations = <AppDestination>[
 String appDestinationLabel(AppDestination destination) =>
     switch (destination.route) {
       AppRoute.posts => t.navigation.browse,
+      AppRoute.favorites => t.navigation.favorites,
       AppRoute.tags => t.navigation.tags,
       AppRoute.settings => t.navigation.settings,
       _ => '',
@@ -68,7 +74,11 @@ int? appDestinationIndexForPath(String path) {
   for (var index = 0; index < appDestinations.length; index++) {
     if (appDestinations[index].route.path == path) return index;
   }
-  if (path.startsWith('${AppRoute.tags.path}/')) return 1;
+  if (path.startsWith('${AppRoute.tags.path}/')) {
+    return appDestinations.indexWhere(
+      (destination) => destination.route == AppRoute.tags,
+    );
+  }
   if (path == AppRoute.about.path ||
       path.startsWith('${AppRoute.settings.path}/')) {
     return appDestinations.indexWhere(

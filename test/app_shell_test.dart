@@ -518,7 +518,7 @@ void main() {
   for (final width in [390.0, 720.0, 1024.0, 1440.0]) {
     for (final dark in [false, true]) {
       testWidgets(
-        'first frame and three destinations width=$width dark=$dark',
+        'first frame and four destinations width=$width dark=$dark',
         (tester) async {
           tester.view.physicalSize = Size(width, 900);
           tester.view.devicePixelRatio = 1;
@@ -532,6 +532,7 @@ void main() {
           final shell = tester.widget<FrostShell>(find.byType(FrostShell));
           expect(shell.destinations.map((item) => item.label), [
             'Browse',
+            'Favorites',
             'Tags',
             'Settings',
           ]);
@@ -589,7 +590,7 @@ void main() {
           );
           expect(
             tester.widget<FrostShell>(find.byType(FrostShell)).selectedIndex,
-            1,
+            2,
           );
           // The search is the title bar's while it is in the title row,
           // otherwise the page's.
@@ -904,9 +905,14 @@ void main() {
           final shell = tester.widget<FrostShell>(find.byType(FrostShell));
           expect(shell.showsMobileNavigation, isTrue);
           expect(shell.atDestinationRoot, isFalse);
-          expect(shell.selectedIndex, 1);
+          expect(shell.selectedIndex, 2);
           if (!horizontal) {
-            for (final label in ['Browse', 'Tags', 'Settings']) {
+            for (final label in [
+              'Browse',
+              'Favorites',
+              'Tags',
+              'Settings',
+            ]) {
               expect(find.text(label).hitTestable(), findsNothing);
             }
           }
