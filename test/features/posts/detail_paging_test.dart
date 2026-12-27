@@ -567,7 +567,13 @@ void main() {
       await drag.moveBy(const Offset(-150, 0));
       await tester.pump();
       expect(start - tester.getRect(stageOf('1')).left, greaterThan(195));
-      expect(changes, [1]);
+      expect(changes, isEmpty);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is FrostLayoutCrossfade && w.layoutIdentity == 'yande:2',
+        ),
+        findsOneWidget,
+      );
       await drag.up();
       await _settle(tester);
       expect(changes, [1], reason: 'once, when the page has settled');

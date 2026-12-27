@@ -186,6 +186,8 @@ class PostStackedScroll extends StatelessWidget {
 /// The stage area is as high as the stage in front of it; while pages move it
 /// is the blend of the two stages either side of the fractional page, so the
 /// information below follows the image continuously.
+/// [onPageChanged] updates the actions as the next page takes the lead.
+/// [onSettled] commits navigation once the gesture or animation ends.
 class PostStackedLayout extends StatefulWidget {
   const PostStackedLayout({
     required this.pages,
@@ -197,6 +199,7 @@ class PostStackedLayout extends StatefulWidget {
     this.ratios,
     this.menu = const [],
     this.onPageChanged,
+    this.onSettled,
     super.key,
   });
   final PageController pages;
@@ -214,6 +217,7 @@ class PostStackedLayout extends StatefulWidget {
   final Object informationIdentity;
   final List<FrostMenuEntry> menu;
   final ValueChanged<int>? onPageChanged;
+  final ValueChanged<int>? onSettled;
 
   @override
   State<PostStackedLayout> createState() => _PostStackedLayoutState();
@@ -275,19 +279,35 @@ class _PostStackedLayoutState extends State<PostStackedLayout> {
   bool _isPastStage() =>
       _scroll.hasClients && _scroll.offset >= _stageHeight() - _header;
 
+  bool _pageScrolled(ScrollNotification notification) {
+    if (notification is ScrollEndNotification &&
+        notification.depth == 0 &&
+        notification.metrics.axis == Axis.horizontal &&
+        notification.metrics is PageMetrics) {
+      final page = (notification.metrics as PageMetrics).page;
+      if (page != null && (page - page.round()).abs() < .001) {
+        widget.onSettled?.call(page.round());
+      }
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     _header =
         MediaQuery.paddingOf(context).top + FrostPageHeader.verticalHeight;
-    final pages = PageView.builder(
-      onPageChanged: widget.onPageChanged,
-      key: const ValueKey('post-detail-pages'),
-      controller: widget.pages,
-      // The pages beside the one shown are built ahead, so a neighbour's
-      // image is already on its way when it slides into view.
-      allowImplicitScrolling: true,
-      itemCount: widget.itemCount,
-      itemBuilder: widget.stageBuilder,
+    final pages = NotificationListener<ScrollNotification>(
+      onNotification: _pageScrolled,
+      child: PageView.builder(
+        key: const ValueKey('post-detail-pages'),
+        controller: widget.pages,
+        onPageChanged: widget.onPageChanged,
+        // The pages beside the one shown are built ahead, so a neighbour's
+        // image is already on its way when it slides into view.
+        allowImplicitScrolling: true,
+        itemCount: widget.itemCount,
+        itemBuilder: widget.stageBuilder,
+      ),
     );
     return LayoutBuilder(
       builder: (context, box) {

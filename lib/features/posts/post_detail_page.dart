@@ -45,6 +45,7 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage>
 
   /// The post the page shows: the nearest stacked page.
   late int _index;
+  late int _settledIndex;
 
   /// The page the stacked pages are heading to; [_index] once they settle.
   late int _target;
@@ -132,7 +133,7 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage>
   void initState() {
     super.initState();
     _collection = widget.args.collection;
-    _index = _target = widget.args.initialIndex;
+    _index = _settledIndex = _target = widget.args.initialIndex;
     _session = PostDetailSession(
       initial: _collection[_index],
       knownPosts: _collection,
@@ -234,17 +235,23 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage>
     }
   }
 
-  /// Switches to the post at [index]: the nearest page, or the one a
-  /// key, a button or the viewer chose.
-  void _show(int index) {
-    if (index >= _collection.length) return;
-    _target = index;
-    if (index == _index) return;
+  /// Keep the actions and their callbacks on the visible post during a swipe.
+  void _display(int index) {
+    if (index >= _collection.length || index == _index) return;
     setState(() {
       _index = index;
       _member = null;
     });
     _session.select(_collection[index]);
+  }
+
+  /// Only commit the grid position and ambient artwork at the final page.
+  void _show(int index) {
+    if (index >= _collection.length) return;
+    _target = index;
+    _display(index);
+    if (index == _settledIndex) return;
+    _settledIndex = index;
     _selectAmbient(_collection[index]);
     widget.args.onIndexChanged?.call(index);
     if (_index >= _collection.length - _prefetchAhead && _hasMore) {
@@ -567,7 +574,8 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage>
       information: _informationOf(_index, stacked: true),
       informationIdentity: _collection[_index].postKey,
       menu: _menu(post),
-      onPageChanged: _show,
+      onPageChanged: _display,
+      onSettled: _show,
     );
   }
 
