@@ -11,6 +11,31 @@ import 'package:frost_ui/frost_ui.dart';
 import '../../support/browse_support.dart' show browsePost, browseTestApp;
 
 void main() {
+  test('pending heart changes stay with their post across rapid taps', () async {
+    final repository = FavoritesRepository(
+      open: () async => MemoryFavoritesStorage(),
+    );
+    final container = ProviderContainer(
+      overrides: [favoritesRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+    final a = Post(browsePost(1));
+    final b = Post(browsePost(2));
+    final notifier = container.read(favoritesProvider.notifier);
+    bool selected(Post post) =>
+        container.read(favoritesProvider).selected(favoriteKeyOf(post));
+
+    final first = notifier.toggle(a, announce: false);
+    expect(selected(a), isTrue);
+    expect(selected(b), isFalse);
+    final second = notifier.toggle(b, announce: false);
+    final third = notifier.toggle(a, announce: false);
+    expect(selected(a), isFalse);
+    expect(selected(b), isTrue);
+    await Future.wait([first, second, third]);
+    expect(repository.all.single.key, favoriteKeyOf(b));
+  });
+
   Finder button(String label) => find
       .byWidgetPredicate((w) => w is FrostButton && w.label == label)
       .hitTestable();

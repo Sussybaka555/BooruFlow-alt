@@ -11,7 +11,7 @@ FavoritesRepository favoritesRepository(Ref ref) =>
     FavoritesRepository.instance;
 
 /// The favorites now, newest first. A widget that shows one post selects
-/// [FavoriteList.contains] so it rebuilds only when that post changes.
+/// [FavoriteList.selected] so it rebuilds only when that post changes.
 final class FavoriteList {
   FavoriteList(
     List<Favorite> items, [
@@ -57,8 +57,9 @@ class Favorites extends _$Favorites {
         } else {
           await repository.remove(key);
         }
-        if (announce)
+        if (announce) {
           AppToast.success(add ? t.favorites.added : t.favorites.removed);
+        }
       } catch (error) {
         AppToast.errorWithCause(t.favorites.saveFailed, error);
       } finally {
