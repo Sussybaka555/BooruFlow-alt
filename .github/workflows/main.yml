@@ -25,7 +25,11 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v5
       - run: flutter analyze
-      - run: flutter test --reporter expanded
+      - name: Build host Rust library for Flutter integration tests
+        working-directory: rust
+        run: cargo build --lib --target-dir target
+      - name: Run Flutter tests
+        run: LD_LIBRARY_PATH="$PWD/rust/target/debug:${LD_LIBRARY_PATH:-}" flutter test --reporter expanded
       - name: Sign and verify arm64 Alt APK
         env:
           BOORUFLOW_KEYSTORE_B64: ${{ secrets.BOORUFLOW_KEYSTORE_B64 }}
