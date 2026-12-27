@@ -8,6 +8,7 @@ import 'package:booruflow/features/browse/collection_logic.dart';
 import 'package:booruflow/features/browse/widgets/post_waterfall.dart';
 import 'package:booruflow/features/favorites/favorites_repository.dart';
 import 'package:booruflow/features/favorites/logic.dart';
+import 'package:booruflow/features/search/query.dart';
 import 'package:booruflow/intl/translations.g.dart';
 import 'package:booruflow/shared/app_toast.dart';
 import 'package:file_picker/file_picker.dart';
@@ -29,12 +30,70 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage>
   final _waterfall = GlobalKey<PostWaterfallState>();
 
   final _filter = TextEditingController();
+  final _focus = FocusNode(debugLabel: 'Favorite tags');
+  final _search = FrostPageHeaderSearchController();
   FavoriteSort _sort = FavoriteSort.newest;
 
   @override
+  void initState() {
+    super.initState();
+    _filter.addListener(_edited);
+  }
+
+  void _edited() => setState(() {});
+
+  @override
   void dispose() {
+    _search.dispose();
+    _focus.dispose();
+    _filter.removeListener(_edited);
     _filter.dispose();
     super.dispose();
+  }
+
+  Widget? _suggestions(FavoriteList favorites) {
+    final value = _filter.value;
+    final caret = value.selection.isValid
+        ? value.selection.extentOffset
+        : value.text.length;
+    final span = querySpanAt(value.text, caret);
+    if (span == null) return null;
+    final term = QueryTerm.parse(span.raw);
+    final partial = normalizedTag(term.value);
+    if (partial.isEmpty) return null;
+    final used = tagTerms(value.text.replaceRange(span.start, span.end, ' '))
+        .map((word) => QueryTerm.parse(word).value)
+        .toSet();
+    final matches = favorites.rankedTags
+        .where(
+          (entry) => entry.key.contains(partial) && !used.contains(entry.key),
+        )
+        .take(6);
+    if (matches.isEmpty) return null;
+
+    void complete(String name) {
+      final tag = QueryTerm(name, term.operator).raw;
+      final suffix = value.text.substring(span.end).trimLeft();
+      final prefix = '${value.text.substring(0, span.start)}$tag ';
+      _filter.value = TextEditingValue(
+        text: '$prefix$suffix',
+        selection: TextSelection.collapsed(offset: prefix.length),
+      );
+      _focus.requestFocus();
+    }
+
+    return FrostSearchSection(
+      children: [
+        for (final entry in matches)
+          FrostSearchSuggestionRow(
+            key: ValueKey(entry.key),
+            label: entry.key,
+            value: entry.value.toString(),
+            keepsOpen: true,
+            onSelected: () => complete(entry.key),
+          ),
+      ],
+    );
   }
 
   bool _busy = false;
@@ -136,22 +195,35 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage>
       if (id != _sourceId) setState(() => _sourceId = id);
     }
 
+    final compact =
+        MediaQuery.sizeOf(context).width < FrostSizeClass.medium.minimumWidth;
+    // The viewport is replaced on every query change. The pinned header stays mounted.
+    final field = FrostSearchInput.suggesting(
+      controller: _filter,
+      focusNode: _focus,
+      placeholder: t.discovery.searchSource(source: t.navigation.favorites),
+      leadingIcon: true,
+      appearance: FrostFieldAppearance.subtle,
+      content: _suggestions(favorites),
+      onClear: () {
+        _filter.clear();
+        _focus.requestFocus();
+      },
+      onSubmitted: (_) {
+        _focus.unfocus();
+        _search.collapse();
+      },
+    );
     return PostWaterfall(
       key: _waterfall,
       collection: (
         key: collectionKey,
         loader: ref.watch(favoritesRepositoryProvider).load,
       ),
-      filterBar: Padding(
-        padding: const EdgeInsets.symmetric(vertical: FrostGap.related),
-        child: FrostTextField(
-          controller: _filter,
-          label: 'Filter by tags (space-separated)',
-          onChanged: (_) => setState(() {}),
-        ),
-      ),
       header: (context, collection) => FrostPageHeader(
-        title: FrostText(t.navigation.favorites),
+        title: compact ? null : FrostText(t.navigation.favorites),
+        middle: field,
+        searchController: _search,
         leading: [
           if (sources.length > 1 || _sourceId.isNotEmpty)
             FrostTitleMenu(
@@ -192,16 +264,24 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage>
                 ),
             ],
           ),
-          FrostToolbarItem.action(
-            icon: appIcons.download,
-            label: t.batchDownload.title,
-            onPressed: collection.items.isEmpty ? null : openBatchDownload,
-          ),
+          if (!compact)
+            FrostToolbarItem.action(
+              icon: appIcons.download,
+              label: t.batchDownload.title,
+              onPressed: collection.items.isEmpty ? null : openBatchDownload,
+            ),
           FrostToolbarItem.menu(
             label: t.frost.more,
             icon: appIcons.more,
             showsLabel: false,
             entries: [
+              if (compact)
+                FrostMenuAction(
+                  t.batchDownload.title,
+                  leading: FrostGlyph.icon(appIcons.download),
+                  enabled: collection.items.isNotEmpty,
+                  onSelected: openBatchDownload,
+                ),
               FrostMenuAction(
                 'Export all favorites (JSON)',
                 enabled: favorites.items.isNotEmpty,

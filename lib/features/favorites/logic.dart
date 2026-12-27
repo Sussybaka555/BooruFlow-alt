@@ -1,3 +1,5 @@
+import 'package:booruflow/features/browse/collection_logic.dart'
+    show normalizedTag;
 import 'package:booruflow/features/favorites/favorites_repository.dart';
 import 'package:booruflow/features/posts/models/post.dart';
 import 'package:booruflow/intl/translations.g.dart';
@@ -22,6 +24,25 @@ final class FavoriteList {
   final Map<FavoriteKey, bool> _pending;
   bool selected(FavoriteKey key) => _pending[key] ?? contains(key);
   final List<Favorite> items;
+  // Count each tag once per saved post, only when autocomplete needs it.
+  late final List<MapEntry<String, int>> rankedTags = _rankTags();
+
+  List<MapEntry<String, int>> _rankTags() {
+    final counts = <String, int>{};
+    for (final item in items) {
+      final tags = item.post.data.tags
+          .map((tag) => normalizedTag(tag.name))
+          .toSet();
+      for (final tag in tags) {
+        if (tag.isNotEmpty) counts[tag] = (counts[tag] ?? 0) + 1;
+      }
+    }
+    return counts.entries.toList()..sort((a, b) {
+      final frequency = b.value.compareTo(a.value);
+      return frequency != 0 ? frequency : a.key.compareTo(b.key);
+    });
+  }
+
   final Set<FavoriteKey> _keys;
   bool contains(FavoriteKey key) => _keys.contains(key);
 }

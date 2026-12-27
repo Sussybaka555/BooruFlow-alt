@@ -132,6 +132,10 @@ class PostGrid extends ConsumerWidget {
     );
     final labels = Translations.of(context);
     final filtered = collection.ratings.isNotEmpty;
+    final searchingFavorites = switch (collection.request) {
+      FavoritesCollectionRequest(:final query) => query.isNotEmpty,
+      _ => false,
+    };
     return FrostSliverDataWaterfallGrid<Post>(
       source: source,
       preferredTileWidth: width,
@@ -150,10 +154,14 @@ class PostGrid extends ConsumerWidget {
         title: switch ((filtered, collection.request)) {
           (true, _) => labels.discovery.noFilteredPosts,
           (_, TagSearchCollectionRequest()) => labels.discovery.noSearchResults,
+          (_, FavoritesCollectionRequest()) when searchingFavorites =>
+            labels.discovery.noSearchResults,
           (_, FavoritesCollectionRequest()) => labels.favorites.empty,
           _ => labels.discovery.noFeedPosts,
         },
-        message: collection.request is FavoritesCollectionRequest
+        message:
+            collection.request is FavoritesCollectionRequest &&
+                !searchingFavorites
             ? labels.favorites.emptyMessage
             : null,
         actionLabel: filtered ? labels.discovery.resetFilters : null,

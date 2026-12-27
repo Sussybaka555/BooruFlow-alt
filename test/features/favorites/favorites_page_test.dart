@@ -155,6 +155,70 @@ void main() {
       '${card.post.sourceId}#${card.post.id}',
   ];
 
+  testWidgets(
+    'favorite tags keep editing focus through filtering and completion',
+    (tester) async {
+      await repository.add(
+        favoritePost('yande', '1', names: ['Blue Sky', 'cloud']),
+      );
+      await repository.add(
+        favoritePost('yande', '2', names: ['blue_sky', 'cloudy']),
+      );
+      await repository.add(favoritePost('yande', '3', names: ['azure_sky']));
+      await pumpPage(tester);
+
+      final editor = find.byType(EditableText);
+      await tester.showKeyboard(editor);
+      await settle(tester);
+      final field = tester.widget<EditableText>(editor);
+      void expectEditing(String text) {
+        final current = tester.widget<EditableText>(editor);
+        expect(current.focusNode, same(field.focusNode));
+        expect(current.focusNode.hasFocus, isTrue);
+        expect(current.controller.text, text);
+        expect(tester.testTextInput.isVisible, isTrue);
+      }
+
+      // Use the existing input connection. tester.enterText would refocus it.
+      for (final text in ['s', 'sK', 'sKz', 'sK']) {
+        tester.testTextInput.enterText(text);
+        await settle(tester);
+        expectEditing(text);
+        expect(shown(tester), isEmpty);
+      }
+      final rows = find.byType(FrostSearchSuggestionRow);
+      expect(
+        tester
+            .widgetList<FrostSearchSuggestionRow>(rows)
+            .map((row) => row.label),
+        ['blue_sky', 'azure_sky'],
+      );
+      await tester.tap(rows.first);
+      await settle(tester);
+      expectEditing('blue_sky ');
+      expect(shown(tester), hasLength(2));
+
+      tester.testTextInput.enterText('blue_sky cl');
+      await settle(tester);
+      expectEditing('blue_sky cl');
+      await tester.tap(rows.first);
+      await settle(tester);
+      expectEditing('blue_sky cloud ');
+      expect(shown(tester), ['yande#1']);
+
+      await tester.tap(
+        find
+            .byWidgetPredicate(
+              (w) => w is FrostButton && w.label == t.frost.clearText,
+            )
+            .hitTestable(),
+      );
+      await settle(tester);
+      expectEditing('');
+      expect(shown(tester), hasLength(3));
+    },
+  );
+
   testWidgets('favorites list newest first and follow every change', (
     tester,
   ) async {
