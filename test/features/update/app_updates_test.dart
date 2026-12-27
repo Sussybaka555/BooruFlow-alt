@@ -138,23 +138,19 @@ void main() {
     expect(native.requests, isEmpty);
   });
 
-  test('the rules describe this app', () async {
+  test('Alt has a separate package from the upstream releases', () async {
     final rules = await appReleases.rules;
     expect(rules.repository, projectUrl);
     expect(appReleases.latestUrl(rules), latestReleaseUrl);
     expect(
       File('android/app/build.gradle.kts').readAsStringSync(),
-      contains('applicationId = "${rules.applicationId}"'),
+      contains('applicationId = "${rules.applicationId}.alt"'),
     );
   });
 
-  test('release builds have the channels of the rules', () async {
-    final rules = await appReleases.rules;
-    final builds = RegExp('BOORUFLOW_UPDATE_CHANNEL=([a-z0-9-]+)')
-        .allMatches(File('.github/workflows/main.yml').readAsStringSync());
-    expect(
-      {for (final build in builds) build[1]},
-      {rules.android!.channel, rules.velopack!.channel},
-    );
+  test('Alt builds stay off the official auto-update channels', () {
+    final workflow = File('.github/workflows/main.yml').readAsStringSync();
+    expect(workflow, contains('flutter build apk --release'));
+    expect(workflow, isNot(contains('BOORUFLOW_UPDATE_CHANNEL')));
   });
 }
