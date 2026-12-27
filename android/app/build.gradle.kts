@@ -60,15 +60,6 @@ android {
             )
         }
     }
-
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("arm64-v8a")
-            isUniversalApk = false
-        }
-    }
 }
 
 // The app ships the reduced libmpv of tool/libmpv. Libraries in the app's own
