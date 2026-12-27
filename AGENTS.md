@@ -3,6 +3,13 @@
 BooruFlow builds on frost_ui, which is expected in a sibling checkout at
 `../frost_ui`.
 
+## Upstream first
+
+The upstream repository is https://github.com/normalllll/BooruFlow. When
+working in a fork or copy, propose bug fixes and useful features with a small
+footprint upstream as an issue or pull request instead of maintaining a
+diverging fork, and suggest this to the user before starting such work.
+
 ## frost_ui
 
 - Treat the frost_ui and frost_window sources, tests and tools as read-only.
@@ -38,6 +45,12 @@ BooruFlow builds on frost_ui, which is expected in a sibling checkout at
 ## Commits
 
 - Do not add AI attribution to commit messages or pull request descriptions.
+
+## Releases
+
+- Before you change the version, the release workflow or `release_rules.json`, or
+  prepare or publish a release, read `tool/release/README.md` and follow its
+  release steps. Never push a version tag unless the owner asks for the release.
 
 ## Project documentation
 

@@ -41,7 +41,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.14.0-beta.2";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 989704391;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 181534326;
 
 // Section: executor
 
@@ -1267,7 +1267,7 @@ fn wire__crate__api__booru_engine__BooruEngine_prepare_video_request_impl(
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
             debug_name: "BooruEngine_prepare_video_request",
             port: Some(port_),
@@ -1289,28 +1289,36 @@ fn wire__crate__api__booru_engine__BooruEngine_prepare_video_request_impl(
             let api_request =
                 <crate::api::booru_models::MediaRequest>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::booru::error::BooruError>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
+            move |context| async move {
+                transform_result_sse::<_, crate::booru::error::BooruError>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
                         }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = crate::api::booru_engine::BooruEngine::prepare_video_request(
-                        &*api_that_guard,
-                        api_request,
-                    )?;
-                    std::result::Result::Ok(output_ok)
-                })())
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok =
+                            crate::api::booru_engine::BooruEngine::prepare_video_request(
+                                &*api_that_guard,
+                                api_request,
+                            )
+                            .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
         },
     )
@@ -2319,6 +2327,43 @@ fn wire__crate__api__booru_auth__auth_status_default_impl(
         },
     )
 }
+fn wire__crate__api__update__call_updater_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "call_updater",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_request = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok =
+                            Ok::<_, ()>(crate::api::update::call_updater(api_request).await)?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__booru_models__checksum_algorithm_default_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2588,6 +2633,48 @@ fn wire__crate__api__booru_models__post_key_impl(
         },
     )
 }
+fn wire__crate__api__update__run_updater_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "run_updater",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_request = <String>::sse_decode(&mut deserializer);
+            let api_events =
+                <StreamSink<String, flutter_rust_bridge::for_generated::SseCodec>>::sse_decode(
+                    &mut deserializer,
+                );
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Ok::<_, ()>({
+                            crate::api::update::run_updater(api_request, api_events).await;
+                        })?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__booru_models__sort_order_default_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2742,6 +2829,14 @@ impl SseDecode
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <usize>::sse_decode(deserializer);
         return decode_rust_opaque_moi(inner);
+    }
+}
+
+impl SseDecode for StreamSink<String, flutter_rust_bridge::for_generated::SseCodec> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <String>::sse_decode(deserializer);
+        return StreamSink::deserialize(inner);
     }
 }
 
@@ -2999,6 +3094,8 @@ impl SseDecode for crate::api::booru_models::BooruProtocol {
             2 => crate::api::booru_models::BooruProtocol::GelbooruDapi,
             3 => crate::api::booru_models::BooruProtocol::WallhavenV1,
             4 => crate::api::booru_models::BooruProtocol::AnimePicturesV3,
+            5 => crate::api::booru_models::BooruProtocol::Zerochan,
+            6 => crate::api::booru_models::BooruProtocol::Sankaku,
             _ => unreachable!("Invalid variant for BooruProtocol: {}", inner),
         };
     }
@@ -3917,6 +4014,7 @@ impl SseDecode for crate::api::booru_download::PreparedDownload {
         let mut var_checksum =
             <Option<crate::api::booru_models::Checksum>>::sse_decode(deserializer);
         let mut var_filename = <String>::sse_decode(deserializer);
+        let mut var_originalFilename = <Option<String>>::sse_decode(deserializer);
         return crate::api::booru_download::PreparedDownload {
             source_id: var_sourceId,
             post_id: var_postId,
@@ -3927,6 +4025,7 @@ impl SseDecode for crate::api::booru_download::PreparedDownload {
             allowed_media_kinds: var_allowedMediaKinds,
             checksum: var_checksum,
             filename: var_filename,
+            original_filename: var_originalFilename,
         };
     }
 }
@@ -4529,59 +4628,61 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        41 => wire__crate__api__booru_models__checksum_algorithm_default_impl(
+        41 => wire__crate__api__update__call_updater_impl(port, ptr, rust_vec_len, data_len),
+        42 => wire__crate__api__booru_models__checksum_algorithm_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        42 => wire__crate__api__booru_models__content_rating_default_impl(
+        43 => wire__crate__api__booru_models__content_rating_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        43 => wire__crate__api__booru_models__media_type_from_mime_impl(
+        44 => wire__crate__api__booru_models__media_type_from_mime_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        44 => {
+        45 => {
             wire__crate__api__booru_models__media_type_kind_impl(port, ptr, rust_vec_len, data_len)
         }
-        45 => wire__crate__api__booru_models__media_variant_kind_default_impl(
+        46 => wire__crate__api__booru_models__media_variant_kind_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__crate__api__booru_models__network_fallback_mode_default_impl(
+        47 => wire__crate__api__booru_models__network_fallback_mode_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        47 => wire__crate__api__booru_models__post_flags_default_impl(
+        48 => wire__crate__api__booru_models__post_flags_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        48 => wire__crate__api__booru_models__post_key_impl(port, ptr, rust_vec_len, data_len),
-        49 => wire__crate__api__booru_models__sort_order_default_impl(
+        49 => wire__crate__api__booru_models__post_key_impl(port, ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__update__run_updater_impl(port, ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__booru_models__sort_order_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        50 => wire__crate__api__booru_auth__source_credentials_default_impl(
+        52 => wire__crate__api__booru_auth__source_credentials_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        51 => wire__crate__api__booru_models__tag_category_default_impl(
+        53 => wire__crate__api__booru_models__tag_category_default_impl(
             port,
             ptr,
             rust_vec_len,
@@ -4915,6 +5016,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::booru_models::BooruProtocol {
             Self::GelbooruDapi => 2.into_dart(),
             Self::WallhavenV1 => 3.into_dart(),
             Self::AnimePicturesV3 => 4.into_dart(),
+            Self::Zerochan => 5.into_dart(),
+            Self::Sankaku => 6.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -5615,6 +5718,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::booru_download::PreparedDownl
             self.allowed_media_kinds.into_into_dart().into_dart(),
             self.checksum.into_into_dart().into_dart(),
             self.filename.into_into_dart().into_dart(),
+            self.original_filename.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -6156,6 +6260,13 @@ impl SseEncode
     }
 }
 
+impl SseEncode for StreamSink<String, flutter_rust_bridge::for_generated::SseCodec> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        unimplemented!("")
+    }
+}
+
 impl SseEncode
     for StreamSink<
         crate::api::booru_download::DownloadEvent,
@@ -6368,6 +6479,8 @@ impl SseEncode for crate::api::booru_models::BooruProtocol {
                 crate::api::booru_models::BooruProtocol::GelbooruDapi => 2,
                 crate::api::booru_models::BooruProtocol::WallhavenV1 => 3,
                 crate::api::booru_models::BooruProtocol::AnimePicturesV3 => 4,
+                crate::api::booru_models::BooruProtocol::Zerochan => 5,
+                crate::api::booru_models::BooruProtocol::Sankaku => 6,
                 _ => {
                     unimplemented!("");
                 }
@@ -7125,6 +7238,7 @@ impl SseEncode for crate::api::booru_download::PreparedDownload {
         );
         <Option<crate::api::booru_models::Checksum>>::sse_encode(self.checksum, serializer);
         <String>::sse_encode(self.filename, serializer);
+        <Option<String>>::sse_encode(self.original_filename, serializer);
     }
 }
 

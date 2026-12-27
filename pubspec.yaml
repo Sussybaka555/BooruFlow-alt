@@ -2,7 +2,7 @@ name: booruflow
 description: "A cross-platform browser for multiple booru image sources"
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 0.14.0+43
+version: 0.16.0+45
 
 environment:
   sdk: ^3.13.0
@@ -17,33 +17,38 @@ dependencies:
     git:
       url: &frost https://github.com/normalllll/frost_ui.git
       path: packages/frost_ui
-      ref: &frost_ref dd0fa30eae16a45df7228ed529ecb7dd19db1f36
+      ref: &frost_ref 3066a436c20c04d657186eef24c72ab5c0689ea6
   frost_data:
     git: {url: *frost, path: packages/frost_data, ref: *frost_ref}
   flutter_media_cache:
     git:
       url: https://github.com/normalllll/flutter_media_cache.git
       ref: 8bec633929d17f5cb5286c8c8698d92464bec175
+  # The same revision as release_updater in rust/Cargo.toml.
+  flutter_release_updater:
+    git:
+      url: https://github.com/normalllll/flutter_release_updater.git
+      ref: 45a2ef260f730244851d46705c0355d832d36943
   pasteboard: ^0.6.2
   flutter_rust_bridge: 2.14.0-beta.2
   flutter_rust_bridge_hooks: 2.14.0-beta.2
   code_assets: ^2.2.0
   package_info_plus: ^10.2.2
   device_info_plus: ^13.3.0
-  hive_ce: ^2.24.0
-  hive_ce_flutter: ^2.6.0
+  hive_ce: ^2.25.1
+  hive_ce_flutter: ^2.6.2
 
   flutter_riverpod: ^3.5.0
   riverpod_annotation: ^4.0.8
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   path: ^1.9.1
-  go_router: ^18.1.4
+  go_router: ^18.2.1
   url_launcher: ^6.3.3
   webview_flutter: ^4.14.1
-  file_picker: ^13.4.1
-  slang: ^4.19.2
+  file_picker: ^13.6.3
+  slang: ^4.19.4
   slang_flutter: ^4.19.0
-  drift: ^2.35.4
+  drift: ^2.36.0
   crypto: ^3.0.8
   freezed_annotation: ^3.1.0
 
@@ -64,20 +69,21 @@ dependency_overrides:
 dev_dependencies:
   flutter_driver:
     sdk: flutter
-  material_ui: ^1.11.1
+  material_ui: ^1.14.0
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  build_runner: ^2.16.2
+  build_runner: ^2.16.2+1
   riverpod_generator: ^4.0.10
   slang_build_runner: ^4.19.0
-  drift_dev: ^2.35.3
+  drift_dev: ^2.36.0
   freezed: ^4.0.3
 
 flutter:
   uses-material-design: false
 
   assets:
+    - release_rules.json
     - assets/tag_translations/
     - assets/images/freepiv-icon.png
     - assets/images/app-icon.png

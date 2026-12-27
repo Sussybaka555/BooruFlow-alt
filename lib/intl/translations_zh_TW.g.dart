@@ -110,9 +110,6 @@ class TranslationsZhTw extends Translations
   late final Translations$navigation$zh_TW navigation =
       Translations$navigation$zh_TW.internal(_root);
   @override
-  late final Translations$favorites$zh_TW favorites =
-      Translations$favorites$zh_TW.internal(_root);
-  @override
   late final Translations$settingsV2$zh_TW settingsV2 =
       Translations$settingsV2$zh_TW.internal(_root);
   @override
@@ -124,6 +121,9 @@ class TranslationsZhTw extends Translations
   @override
   late final Translations$ugoira$zh_TW ugoira =
       Translations$ugoira$zh_TW.internal(_root);
+  @override
+  late final Translations$favorites$zh_TW favorites =
+      Translations$favorites$zh_TW.internal(_root);
 }
 
 // Path: generic
@@ -187,6 +187,12 @@ class Translations$booruError$zh_TW extends Translations$booruError$en {
   @override
   String get permissionDenied => '圖源拒絕存取此資源。';
   @override
+  String get anonymousAccessRefused => '圖源拒絕了未登入的存取，請稍後再試。';
+  @override
+  String get tagLimitReached => '標籤數量超過圖源的搜尋上限，請減少後再試。';
+  @override
+  String get membersOnly => '此作品僅限圖源會員檢視。';
+  @override
   String get rateLimited => '圖源暫時限制了請求，稍後會自動恢復。';
   @override
   String get challengeRequired => '圖源要求瀏覽器驗證。可嘗試在瀏覽器中開啟圖源完成驗證，或選擇其他圖源。';
@@ -230,6 +236,46 @@ class Translations$update$zh_TW extends Translations$update$en {
       '有新版本 ${version}。請前往「關於」下載更新。';
   @override
   String get noNewVersionFound => '沒有新版本。';
+  @override
+  String downloading({required Object version}) => '正在下載 ${version}';
+  @override
+  String get reconnecting => '連線中斷，正在重新連線';
+  @override
+  String ready({required Object version}) => '${version} 已可安裝';
+  @override
+  String get restart => '重新啟動並更新';
+  @override
+  String get restarting => '正在重新啟動以更新';
+  @override
+  String get downloadFailed => '更新下載失敗。';
+  @override
+  String get installFailed => '更新安裝失敗。';
+  @override
+  String get untrusted => '無法驗證更新套件，已拒絕更新。';
+  @override
+  String get install => '安裝';
+  @override
+  String get confirmInstall => '請在系統對話框中確認安裝。';
+  @override
+  String get allowInstalls => '請在系統設定中允許 BooruFlow 安裝應用程式，然後再次選擇「安裝」。';
+  @override
+  String get restartWithDownloadsTitle => '下載尚未完成，仍要重新啟動？';
+  @override
+  String restartWithDownloadsMessage({required Object count}) =>
+      '未完成的下載：${count} 項。重新啟動會中斷它們，停止的工作可在下載頁面重試。';
+  @override
+  String get restartAnyway => '仍要重新啟動';
+  @override
+  String get installWithDownloadsTitle => '下載尚未完成，仍要安裝？';
+  @override
+  String installWithDownloadsMessage({required Object count}) =>
+      '未完成的下載：${count} 項。安裝會關閉應用程式並中斷它們，停止的工作可在下載頁面重試。';
+  @override
+  String get installAnyway => '仍要安裝';
+  @override
+  String get getInstaller => '取得可自動更新的版本';
+  @override
+  String get getInstallerHint => '安裝後可在應用程式內更新，帳號、設定和下載紀錄都會保留。';
 }
 
 // Path: postList
@@ -607,6 +653,14 @@ class Translations$settings$zh_TW extends Translations$settings$en {
   String get maxConcurrentDownloads => '同時下載';
   @override
   String get maxSegmentsPerTask => '每個任務的分段數';
+  @override
+  String get fileNames => '檔案名稱';
+  @override
+  String get fileNamePostId => '作品 ID';
+  @override
+  String get fileNameOriginal => '原始檔名';
+  @override
+  String get fileNameHelp => '部分網站的原始檔名包含標籤。';
   @override
   String get platformDefault => '系統預設';
   @override
@@ -1290,29 +1344,6 @@ class Translations$navigation$zh_TW extends Translations$navigation$en {
   String get settingsEmpty => '依照喜好設定 BooruFlow';
 }
 
-// Path: favorites
-class Translations$favorites$zh_TW extends Translations$favorites$en {
-  Translations$favorites$zh_TW.internal(TranslationsZhTw root)
-    : this._root = root,
-      super.internal(root);
-
-  final TranslationsZhTw _root; // ignore: unused_field
-
-  // Translations
-  @override
-  String get allSources => '所有圖源';
-  @override
-  String get loading => '正在載入收藏';
-  @override
-  String get loadFailed => '無法載入收藏';
-  @override
-  String get empty => '尚無收藏';
-  @override
-  String get addToFavorites => '加入收藏';
-  @override
-  String get removeFromFavorites => '取消收藏';
-}
-
 // Path: settingsV2
 class Translations$settingsV2$zh_TW extends Translations$settingsV2$en {
   Translations$settingsV2$zh_TW.internal(TranslationsZhTw root)
@@ -1520,6 +1551,33 @@ class Translations$ugoira$zh_TW extends Translations$ugoira$en {
   String get ugoiraEncodeFailed => '動畫編碼失敗。';
   @override
   String get ugoiraOutputTooLarge => '動畫編碼結果超過大小限制。';
+}
+
+// Path: favorites
+class Translations$favorites$zh_TW extends Translations$favorites$en {
+  Translations$favorites$zh_TW.internal(TranslationsZhTw root)
+    : this._root = root,
+      super.internal(root);
+
+  final TranslationsZhTw _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get add => '加入收藏';
+  @override
+  String get remove => '取消收藏';
+  @override
+  String get added => '已加入收藏';
+  @override
+  String get removed => '已取消收藏';
+  @override
+  String get saveFailed => '無法儲存收藏';
+  @override
+  String get empty => '還沒有收藏';
+  @override
+  String get emptyMessage => '收藏的作品會顯示在這裡。';
+  @override
+  String get allSources => '所有圖源';
 }
 
 // Path: downloads.messages
@@ -1976,6 +2034,8 @@ class Translations$settings$downloadDirectoryDialog$messages$zh_TW
   String get pathNotAbsolute => '路徑必須是絕對路徑。';
   @override
   String get pathNotWritable => '路徑不可寫入。';
+  @override
+  String get pathInProgramFolder => '下載的檔案會儲存到應用程式資料夾中，更新或解除安裝時會被刪除。請選擇其他位置。';
 }
 
 /// The flat map containing all translations for locale <zh-TW>.
@@ -2010,6 +2070,9 @@ extension on TranslationsZhTw {
           'booruError.authenticationRequired' => '請登入目前圖源後重試。',
           'booruError.authenticationRejected' => '圖源拒絕了帳號憑證。',
           'booruError.permissionDenied' => '圖源拒絕存取此資源。',
+          'booruError.anonymousAccessRefused' => '圖源拒絕了未登入的存取，請稍後再試。',
+          'booruError.tagLimitReached' => '標籤數量超過圖源的搜尋上限，請減少後再試。',
+          'booruError.membersOnly' => '此作品僅限圖源會員檢視。',
           'booruError.rateLimited' => '圖源暫時限制了請求，稍後會自動恢復。',
           'booruError.challengeRequired' =>
             '圖源要求瀏覽器驗證。可嘗試在瀏覽器中開啟圖源完成驗證，或選擇其他圖源。',
@@ -2031,6 +2094,31 @@ extension on TranslationsZhTw {
             required Object version,
           }) => '有新版本 ${version}。請前往「關於」下載更新。',
           'update.noNewVersionFound' => '沒有新版本。',
+          'update.downloading' => ({
+            required Object version,
+          }) => '正在下載 ${version}',
+          'update.reconnecting' => '連線中斷，正在重新連線',
+          'update.ready' => ({required Object version}) => '${version} 已可安裝',
+          'update.restart' => '重新啟動並更新',
+          'update.restarting' => '正在重新啟動以更新',
+          'update.downloadFailed' => '更新下載失敗。',
+          'update.installFailed' => '更新安裝失敗。',
+          'update.untrusted' => '無法驗證更新套件，已拒絕更新。',
+          'update.install' => '安裝',
+          'update.confirmInstall' => '請在系統對話框中確認安裝。',
+          'update.allowInstalls' => '請在系統設定中允許 BooruFlow 安裝應用程式，然後再次選擇「安裝」。',
+          'update.restartWithDownloadsTitle' => '下載尚未完成，仍要重新啟動？',
+          'update.restartWithDownloadsMessage' => ({
+            required Object count,
+          }) => '未完成的下載：${count} 項。重新啟動會中斷它們，停止的工作可在下載頁面重試。',
+          'update.restartAnyway' => '仍要重新啟動',
+          'update.installWithDownloadsTitle' => '下載尚未完成，仍要安裝？',
+          'update.installWithDownloadsMessage' => ({
+            required Object count,
+          }) => '未完成的下載：${count} 項。安裝會關閉應用程式並中斷它們，停止的工作可在下載頁面重試。',
+          'update.installAnyway' => '仍要安裝',
+          'update.getInstaller' => '取得可自動更新的版本',
+          'update.getInstallerHint' => '安裝後可在應用程式內更新，帳號、設定和下載紀錄都會保留。',
           'postList.short' => '首頁',
           'postList.title' => '首頁',
           'postList.titleWithTags' => ({
@@ -2217,6 +2305,10 @@ extension on TranslationsZhTw {
           'settings.thumbnailLarge' => '大',
           'settings.maxConcurrentDownloads' => '同時下載',
           'settings.maxSegmentsPerTask' => '每個任務的分段數',
+          'settings.fileNames' => '檔案名稱',
+          'settings.fileNamePostId' => '作品 ID',
+          'settings.fileNameOriginal' => '原始檔名',
+          'settings.fileNameHelp' => '部分網站的原始檔名包含標籤。',
           'settings.platformDefault' => '系統預設',
           'settings.system' => '跟隨系統',
           'settings.light' => '淺色',
@@ -2360,6 +2452,8 @@ extension on TranslationsZhTw {
             '路徑必須是絕對路徑。',
           'settings.downloadDirectoryDialog.messages.pathNotWritable' =>
             '路徑不可寫入。',
+          'settings.downloadDirectoryDialog.messages.pathInProgramFolder' =>
+            '下載的檔案會儲存到應用程式資料夾中，更新或解除安裝時會被刪除。請選擇其他位置。',
           'settings.bypassSniDialog.title' => '略過 SNI',
           'settings.maxSegmentsPerTaskDialog.title' => '每個下載任務的最大分段數',
           'discovery.mode' => '模式',
@@ -2592,6 +2686,9 @@ extension on TranslationsZhTw {
             required Object failed,
           }) => '批次下載結束：已儲存 ${saved} 張，失敗或取消 ${failed} 張。',
           'batchDownload.done' => '完成',
+          _ => null,
+        } ??
+        switch (path) {
           'batchDownload.back' => '返回',
           'batchDownload.first' => '前 N 張',
           'batchDownload.addedCount' =>
@@ -2624,9 +2721,6 @@ extension on TranslationsZhTw {
           'frost.more' => '更多',
           'frost.expandNavigation' => '展開側欄',
           'frost.collapseNavigation' => '收合側欄',
-          _ => null,
-        } ??
-        switch (path) {
           'frost.clearText' => '清除文字',
           'frost.search' => '搜尋',
           'frost.noResults' => ({required Object query}) => '找不到「${query}」的結果',
@@ -2716,12 +2810,6 @@ extension on TranslationsZhTw {
           'navigation.searchEmpty' => '用標籤尋找作品',
           'navigation.downloadsEmpty' => '下載項目會顯示在這裡',
           'navigation.settingsEmpty' => '依照喜好設定 BooruFlow',
-          'favorites.allSources' => '所有圖源',
-          'favorites.loading' => '正在載入收藏',
-          'favorites.loadFailed' => '無法載入收藏',
-          'favorites.empty' => '尚無收藏',
-          'favorites.addToFavorites' => '加入收藏',
-          'favorites.removeFromFavorites' => '取消收藏',
           'settingsV2.predictiveBack' => '預測返回',
           'settingsV2.predictiveBackScope' => '預覽 App 內的返回動作；返回主畫面的動畫由系統控制。',
           'settingsV2.background' => '背景材質',
@@ -2815,6 +2903,14 @@ extension on TranslationsZhTw {
           'ugoira.ugoiraFrameTooLarge' => '動畫影格超過大小限制。',
           'ugoira.ugoiraEncodeFailed' => '動畫編碼失敗。',
           'ugoira.ugoiraOutputTooLarge' => '動畫編碼結果超過大小限制。',
+          'favorites.add' => '加入收藏',
+          'favorites.remove' => '取消收藏',
+          'favorites.added' => '已加入收藏',
+          'favorites.removed' => '已取消收藏',
+          'favorites.saveFailed' => '無法儲存收藏',
+          'favorites.empty' => '還沒有收藏',
+          'favorites.emptyMessage' => '收藏的作品會顯示在這裡。',
+          'favorites.allSources' => '所有圖源',
           _ => null,
         };
   }

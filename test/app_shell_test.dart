@@ -518,7 +518,7 @@ void main() {
   for (final width in [390.0, 720.0, 1024.0, 1440.0]) {
     for (final dark in [false, true]) {
       testWidgets(
-        'first frame and four destinations width=$width dark=$dark',
+        'first frame and the destinations width=$width dark=$dark',
         (tester) async {
           tester.view.physicalSize = Size(width, 900);
           tester.view.devicePixelRatio = 1;
@@ -532,8 +532,8 @@ void main() {
           final shell = tester.widget<FrostShell>(find.byType(FrostShell));
           expect(shell.destinations.map((item) => item.label), [
             'Browse',
-            'Favorites',
             'Tags',
+            'Favorites',
             'Settings',
           ]);
           expect(_captionButton(t.frost.close), findsOneWidget);
@@ -567,7 +567,7 @@ void main() {
           expect(tester.getSize(_captionButton(t.frost.close)).height, 40);
           final pageHeader = tester.getRect(find.byType(FrostPageHeader));
           expect(pageHeader.top, 40);
-          expect(pageHeader.height, width < 600 ? 48 : 52);
+          expect(pageHeader.height, sidebar ? 52 : 48);
           expect(find.text('BooruFlow'), findsOneWidget);
           expect(
             FrostThemeTokens.of(
@@ -590,7 +590,7 @@ void main() {
           );
           expect(
             tester.widget<FrostShell>(find.byType(FrostShell)).selectedIndex,
-            2,
+            1,
           );
           // The search is the title bar's while it is in the title row,
           // otherwise the page's.
@@ -750,10 +750,10 @@ void main() {
         expect(textLeft(source), closeTo(textLeft(recent), .25));
         // Tags fills the content area, so its text starts at the area's
         // keyline, as on the other destinations.
-        // The sidebar is as wide as its longest destination label (Settings);
+        // The sidebar is as wide as its longest destination label (Favorites);
         // Downloads is the entry below them.
         final keyline = textLeft(recent);
-        expect(keyline, closeTo(width < 1200 ? 84 : 234, .25));
+        expect(keyline, closeTo(width < 1200 ? 84 : 248, .25));
         AppRouter.router.go('/downloads');
         await tester.pumpAndSettle();
         final title = find
@@ -905,14 +905,9 @@ void main() {
           final shell = tester.widget<FrostShell>(find.byType(FrostShell));
           expect(shell.showsMobileNavigation, isTrue);
           expect(shell.atDestinationRoot, isFalse);
-          expect(shell.selectedIndex, 2);
+          expect(shell.selectedIndex, 1);
           if (!horizontal) {
-            for (final label in [
-              'Browse',
-              'Favorites',
-              'Tags',
-              'Settings',
-            ]) {
+            for (final label in ['Browse', 'Tags', 'Favorites', 'Settings']) {
               expect(find.text(label).hitTestable(), findsNothing);
             }
           }

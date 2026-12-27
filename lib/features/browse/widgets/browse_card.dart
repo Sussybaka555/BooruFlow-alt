@@ -6,13 +6,13 @@ import 'package:booruflow/core/downloads/download_models.dart'
 import 'package:booruflow/features/booru/booru_logic.dart';
 import 'package:booruflow/features/downloads/logic.dart';
 import 'package:booruflow/features/downloads/services/booru_downloads.dart';
+import 'package:booruflow/features/favorites/favorite_actions.dart';
 import 'package:booruflow/features/posts/media_presentation.dart';
 import 'package:booruflow/features/posts/models/post.dart';
 import 'package:booruflow/features/posts/post_actions.dart';
 import 'package:booruflow/features/posts/widgets/post_media.dart';
 import 'package:booruflow/intl/translations.g.dart';
 import 'package:booruflow/ui/custom/download_flight.dart';
-import 'package:booruflow/ui/custom/favorite_toggle_button.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frost_ui/frost_ui.dart';
@@ -24,14 +24,10 @@ class BrowseCard extends ConsumerStatefulWidget {
     required this.onTap,
     this.imageRefreshRevision = 0,
     this.onRefresh,
-    this.showFavoriteAction = false,
     super.key,
   });
   final Post post;
   final int imageRefreshRevision;
-
-  /// Shows the local-favorites heart instead of the download hover action.
-  final bool showFavoriteAction;
 
   /// Refreshes the collection the card is listed in; the context menu offers
   /// it when set.
@@ -177,25 +173,23 @@ class _BrowseCardState extends ConsumerState<BrowseCard> {
       // A saved post keeps a mark that is not an action, and one being
       // downloaded offers nothing; otherwise the action waits for hover where
       // hover is available and is always shown elsewhere.
-      topEnd: widget.showFavoriteAction
-          ? FavoriteToggleButton(post: post, onMedia: true)
-          : switch (block) {
-              DownloadBlock.saved => FrostBadge(
-                label: labels.downloads.downloaded,
-                icon: appIcons.check,
-                tone: FrostBadgeTone.onMedia,
-              ),
-              DownloadBlock.inProgress => null,
-              null =>
-                hover
-                    ? Builder(
-                        builder: (context) => FrostPresence(
-                          visible: FrostClickSurface.hoveredOf(context),
-                          child: downloadButton,
-                        ),
-                      )
-                    : downloadButton,
-            },
+      topEnd: switch (block) {
+        DownloadBlock.saved => FrostBadge(
+          label: labels.downloads.downloaded,
+          icon: appIcons.check,
+          tone: FrostBadgeTone.onMedia,
+        ),
+        DownloadBlock.inProgress => null,
+        null =>
+          hover
+              ? Builder(
+                  builder: (context) => FrostPresence(
+                    visible: FrostClickSurface.hoveredOf(context),
+                    child: downloadButton,
+                  ),
+                )
+              : downloadButton,
+      },
       bottomEnd: resolution == null
           ? null
           : FrostBadge(label: resolution, tone: FrostBadgeTone.onMedia),
@@ -208,6 +202,7 @@ class _BrowseCardState extends ConsumerState<BrowseCard> {
               post: post,
               download: _download,
               downloadEnabled: block == null,
+              favorite: favoriteMenuAction(ref, post),
             ),
             if (widget.onRefresh case final refresh?) ...[
               const FrostMenuDivider(),

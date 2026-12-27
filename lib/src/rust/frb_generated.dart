@@ -7,6 +7,7 @@ import 'api/booru_auth.dart';
 import 'api/booru_download.dart';
 import 'api/booru_engine.dart';
 import 'api/booru_models.dart';
+import 'api/update.dart';
 import 'api/web_challenge.dart';
 import 'booru/error.dart';
 
@@ -72,7 +73,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.14.0-beta.2';
 
   @override
-  int get rustContentHash => 989704391;
+  int get rustContentHash => 181534326;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -298,6 +299,8 @@ abstract class RustLibApi extends BaseApi {
 
   Future<AuthStatus> crateApiBooruAuthAuthStatusDefault();
 
+  Future<String> crateApiUpdateCallUpdater({required String request});
+
   Future<ChecksumAlgorithm> crateApiBooruModelsChecksumAlgorithmDefault();
 
   Future<ContentRating> crateApiBooruModelsContentRatingDefault();
@@ -318,6 +321,8 @@ abstract class RustLibApi extends BaseApi {
     required String sourceId,
     required String postId,
   });
+
+  Stream<String> crateApiUpdateRunUpdater({required String request});
 
   Future<SortOrder> crateApiBooruModelsSortOrderDefault();
 
@@ -1893,6 +1898,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "auth_status_default", argNames: []);
 
   @override
+  Future<String> crateApiUpdateCallUpdater({required String request}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(request, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 41,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiUpdateCallUpdaterConstMeta,
+        argValues: [request],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiUpdateCallUpdaterConstMeta =>
+      const TaskConstMeta(debugName: "call_updater", argNames: ["request"]);
+
+  @override
   Future<ChecksumAlgorithm> crateApiBooruModelsChecksumAlgorithmDefault() {
     return handler.executeNormal(
       NormalTask(
@@ -1901,7 +1934,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 41,
+            funcId: 42,
             port: port_,
           );
         },
@@ -1931,7 +1964,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 42,
+            funcId: 43,
             port: port_,
           );
         },
@@ -1961,7 +1994,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 43,
+            funcId: 44,
             port: port_,
           );
         },
@@ -1994,7 +2027,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 44,
+            funcId: 45,
             port: port_,
           );
         },
@@ -2021,7 +2054,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 45,
+            funcId: 46,
             port: port_,
           );
         },
@@ -2051,7 +2084,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 46,
+            funcId: 47,
             port: port_,
           );
         },
@@ -2081,7 +2114,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 47,
+            funcId: 48,
             port: port_,
           );
         },
@@ -2113,7 +2146,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 48,
+            funcId: 49,
             port: port_,
           );
         },
@@ -2134,6 +2167,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
+  Stream<String> crateApiUpdateRunUpdater({required String request}) {
+    final events = RustStreamSink<String>();
+    unawaited(
+      handler.executeNormal(
+        NormalTask(
+          callFfi: (port_) {
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            sse_encode_String(request, serializer);
+            sse_encode_StreamSink_String_Sse(events, serializer);
+            pdeCallFfi(
+              generalizedFrbRustBinding,
+              serializer,
+              funcId: 50,
+              port: port_,
+            );
+          },
+          codec: SseCodec(
+            decodeSuccessData: sse_decode_unit,
+            decodeErrorData: null,
+          ),
+          constMeta: kCrateApiUpdateRunUpdaterConstMeta,
+          argValues: [request, events],
+          apiImpl: this,
+        ),
+      ),
+    );
+    return events.stream;
+  }
+
+  TaskConstMeta get kCrateApiUpdateRunUpdaterConstMeta => const TaskConstMeta(
+    debugName: "run_updater",
+    argNames: ["request", "events"],
+  );
+
+  @override
   Future<SortOrder> crateApiBooruModelsSortOrderDefault() {
     return handler.executeNormal(
       NormalTask(
@@ -2142,7 +2210,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 49,
+            funcId: 51,
             port: port_,
           );
         },
@@ -2169,7 +2237,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 50,
+            funcId: 52,
             port: port_,
           );
         },
@@ -2199,7 +2267,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 51,
+            funcId: 53,
             port: port_,
           );
         },
@@ -2291,6 +2359,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return MediaCancelImpl.frbInternalDcoDecode(dcoDecodeList(raw));
+  }
+
+  @protected
+  RustStreamSink<String> dco_decode_StreamSink_String_Sse(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
   }
 
   @protected
@@ -3098,8 +3172,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PreparedDownload dco_decode_prepared_download(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = dcoDecodeList(raw);
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
     return PreparedDownload(
       sourceId: dco_decode_String(arr[0]),
       postId: dco_decode_String(arr[1]),
@@ -3110,6 +3184,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       allowedMediaKinds: dco_decode_list_media_kind(arr[6]),
       checksum: dco_decode_opt_box_autoadd_checksum(arr[7]),
       filename: dco_decode_String(arr[8]),
+      originalFilename: dco_decode_opt_String(arr[9]),
     );
   }
 
@@ -3469,6 +3544,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
+  }
+
+  @protected
+  RustStreamSink<String> sse_decode_StreamSink_String_Sse(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
   }
 
   @protected
@@ -4583,6 +4666,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_allowedMediaKinds = sse_decode_list_media_kind(deserializer);
     var var_checksum = sse_decode_opt_box_autoadd_checksum(deserializer);
     var var_filename = sse_decode_String(deserializer);
+    var var_originalFilename = sse_decode_opt_String(deserializer);
     return PreparedDownload(
       sourceId: var_sourceId,
       postId: var_postId,
@@ -4593,6 +4677,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       allowedMediaKinds: var_allowedMediaKinds,
       checksum: var_checksum,
       filename: var_filename,
+      originalFilename: var_originalFilename,
     );
   }
 
@@ -4990,6 +5075,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
       (self as MediaCancelImpl).frbInternalSseEncode(move: null),
+      serializer,
+    );
+  }
+
+  @protected
+  void sse_encode_StreamSink_String_Sse(
+    RustStreamSink<String> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
       serializer,
     );
   }
@@ -5994,6 +6096,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_list_media_kind(self.allowedMediaKinds, serializer);
     sse_encode_opt_box_autoadd_checksum(self.checksum, serializer);
     sse_encode_String(self.filename, serializer);
+    sse_encode_opt_String(self.originalFilename, serializer);
   }
 
   @protected

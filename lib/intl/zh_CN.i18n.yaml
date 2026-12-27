@@ -21,6 +21,9 @@ booruError:
   authenticationRequired: 请登录当前图源后重试。
   authenticationRejected: 图源拒绝了账号凭据。
   permissionDenied: 图源拒绝访问此资源。
+  anonymousAccessRefused: "图源拒绝了未登录的访问，请稍后重试。"
+  tagLimitReached: "标签数量超过图源的搜索上限，请减少后重试。"
+  membersOnly: "此作品仅图源会员可见。"
   rateLimited: "图源暂时限制了请求，稍后会自动恢复。"
   challengeRequired: "图源要求浏览器验证。可尝试在浏览器中打开图源完成验证，或选择其他图源。"
   routeUnavailable: "当前域名没有可用路由。请在网络设置中刷新路由；不会回退到系统 DNS。"
@@ -39,6 +42,25 @@ update:
   selectDownloadUrlFailed: 找不到下载链接。\n请访问项目页面手动更新，或在项目 Issue 页面寻求帮助。
   newVersionFound: "发现新版本: $version。请转到“关于”页面并点击“下载更新”。"
   noNewVersionFound: 没有新版本。
+  downloading: "正在下载 $version"
+  reconnecting: "连接中断，正在重新连接"
+  ready: "$version 已可安装"
+  restart: "重启并更新"
+  restarting: "正在重启以更新"
+  downloadFailed: "更新下载失败。"
+  installFailed: "更新安装失败。"
+  untrusted: "无法验证更新包，已拒绝更新。"
+  install: "安装"
+  confirmInstall: "请在系统弹窗中确认安装。"
+  allowInstalls: "请在系统设置中允许 BooruFlow 安装应用，然后再次点击“安装”。"
+  restartWithDownloadsTitle: "下载尚未完成，仍要重启？"
+  restartWithDownloadsMessage: "未完成的下载：$count 项。重启会中断它们，停止的任务可在下载页重试。"
+  restartAnyway: "仍要重启"
+  installWithDownloadsTitle: "下载尚未完成，仍要安装？"
+  installWithDownloadsMessage: "未完成的下载：$count 项。安装会关闭应用并中断它们，停止的任务可在下载页重试。"
+  installAnyway: "仍要安装"
+  getInstaller: "获取可自动更新的版本"
+  getInstallerHint: "安装后可在应用内更新，账号、设置和下载记录都会保留。"
 
 postList:
   short: "首页"
@@ -209,6 +231,10 @@ settings:
   thumbnailLarge: "大"
   maxConcurrentDownloads: "同时下载"
   maxSegmentsPerTask: "每个任务的分段数"
+  fileNames: "文件名"
+  fileNamePostId: "作品 ID"
+  fileNameOriginal: "原始文件名"
+  fileNameHelp: "部分站点的原始文件名包含标签。"
   platformDefault: 平台默认
   system: "跟随系统"
   light: "浅色"
@@ -337,6 +363,7 @@ settings:
       setToPlatformDefault: 下载目录已设为平台默认。
       pathNotAbsolute: 路径必须是绝对路径。
       pathNotWritable: 路径不可写入。
+      pathInProgramFolder: 下载的文件会保存到程序文件夹中，更新或卸载时会被删除。请选择其他目录。
 
   bypassSniDialog:
     title: 绕过 SNI
@@ -651,14 +678,6 @@ navigation:
   downloadsEmpty: "下载任务将显示在这里"
   settingsEmpty: "按喜好设置 BooruFlow"
 
-favorites:
-  allSources: "所有图源"
-  loading: "正在加载收藏"
-  loadFailed: "无法加载收藏"
-  empty: "还没有收藏"
-  addToFavorites: "加入收藏"
-  removeFromFavorites: "取消收藏"
-
 settingsV2:
   predictiveBack: "预测性返回"
   predictiveBackScope: "预览 App 内的返回动作；返回桌面的动画由系统控制。"
@@ -746,3 +765,13 @@ ugoira:
   ugoiraFrameTooLarge: "动画帧超过大小限制。"
   ugoiraEncodeFailed: "动画编码失败。"
   ugoiraOutputTooLarge: "动画编码结果超过大小限制。"
+
+favorites:
+  add: "收藏"
+  remove: "取消收藏"
+  added: "已收藏"
+  removed: "已取消收藏"
+  saveFailed: "无法保存收藏"
+  empty: "还没有收藏"
+  emptyMessage: "收藏的作品会显示在这里。"
+  allSources: "全部图源"

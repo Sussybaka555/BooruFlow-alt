@@ -21,6 +21,9 @@ booruError:
   authenticationRequired: 請登入目前圖源後重試。
   authenticationRejected: 圖源拒絕了帳號憑證。
   permissionDenied: 圖源拒絕存取此資源。
+  anonymousAccessRefused: "圖源拒絕了未登入的存取，請稍後再試。"
+  tagLimitReached: "標籤數量超過圖源的搜尋上限，請減少後再試。"
+  membersOnly: "此作品僅限圖源會員檢視。"
   rateLimited: "圖源暫時限制了請求，稍後會自動恢復。"
   challengeRequired: "圖源要求瀏覽器驗證。可嘗試在瀏覽器中開啟圖源完成驗證，或選擇其他圖源。"
   routeUnavailable: "目前網域沒有可用路由。請在網路設定中重新整理路由；不會改用系統 DNS。"
@@ -39,6 +42,25 @@ update:
   selectDownloadUrlFailed: "找不到下載連結。請前往專案頁面手動更新，或到 Issue 頁面尋求協助。"
   newVersionFound: "有新版本 $version。請前往「關於」下載更新。"
   noNewVersionFound: 沒有新版本。
+  downloading: "正在下載 $version"
+  reconnecting: "連線中斷，正在重新連線"
+  ready: "$version 已可安裝"
+  restart: "重新啟動並更新"
+  restarting: "正在重新啟動以更新"
+  downloadFailed: "更新下載失敗。"
+  installFailed: "更新安裝失敗。"
+  untrusted: "無法驗證更新套件，已拒絕更新。"
+  install: "安裝"
+  confirmInstall: "請在系統對話框中確認安裝。"
+  allowInstalls: "請在系統設定中允許 BooruFlow 安裝應用程式，然後再次選擇「安裝」。"
+  restartWithDownloadsTitle: "下載尚未完成，仍要重新啟動？"
+  restartWithDownloadsMessage: "未完成的下載：$count 項。重新啟動會中斷它們，停止的工作可在下載頁面重試。"
+  restartAnyway: "仍要重新啟動"
+  installWithDownloadsTitle: "下載尚未完成，仍要安裝？"
+  installWithDownloadsMessage: "未完成的下載：$count 項。安裝會關閉應用程式並中斷它們，停止的工作可在下載頁面重試。"
+  installAnyway: "仍要安裝"
+  getInstaller: "取得可自動更新的版本"
+  getInstallerHint: "安裝後可在應用程式內更新，帳號、設定和下載紀錄都會保留。"
 
 postList:
   short: "首頁"
@@ -209,6 +231,10 @@ settings:
   thumbnailLarge: "大"
   maxConcurrentDownloads: "同時下載"
   maxSegmentsPerTask: "每個任務的分段數"
+  fileNames: "檔案名稱"
+  fileNamePostId: "作品 ID"
+  fileNameOriginal: "原始檔名"
+  fileNameHelp: "部分網站的原始檔名包含標籤。"
   platformDefault: "系統預設"
   system: "跟隨系統"
   light: "淺色"
@@ -337,6 +363,7 @@ settings:
       setToPlatformDefault: 下載資料夾已設為系統預設。
       pathNotAbsolute: 路徑必須是絕對路徑。
       pathNotWritable: 路徑不可寫入。
+      pathInProgramFolder: 下載的檔案會儲存到應用程式資料夾中，更新或解除安裝時會被刪除。請選擇其他位置。
 
   bypassSniDialog:
     title: 略過 SNI
@@ -651,14 +678,6 @@ navigation:
   downloadsEmpty: "下載項目會顯示在這裡"
   settingsEmpty: "依照喜好設定 BooruFlow"
 
-favorites:
-  allSources: "所有圖源"
-  loading: "正在載入收藏"
-  loadFailed: "無法載入收藏"
-  empty: "尚無收藏"
-  addToFavorites: "加入收藏"
-  removeFromFavorites: "取消收藏"
-
 settingsV2:
   predictiveBack: "預測返回"
   predictiveBackScope: "預覽 App 內的返回動作；返回主畫面的動畫由系統控制。"
@@ -746,3 +765,13 @@ ugoira:
   ugoiraFrameTooLarge: "動畫影格超過大小限制。"
   ugoiraEncodeFailed: "動畫編碼失敗。"
   ugoiraOutputTooLarge: "動畫編碼結果超過大小限制。"
+
+favorites:
+  add: "加入收藏"
+  remove: "取消收藏"
+  added: "已加入收藏"
+  removed: "已取消收藏"
+  saveFailed: "無法儲存收藏"
+  empty: "還沒有收藏"
+  emptyMessage: "收藏的作品會顯示在這裡。"
+  allSources: "所有圖源"

@@ -11,7 +11,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'booru_download.freezed.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MediaCancel>>
 abstract class MediaCancel implements RustOpaqueInterface {
@@ -99,7 +99,14 @@ class PreparedDownload {
   final String? expectedBytesDecimal;
   final List<MediaKind> allowedMediaKinds;
   final Checksum? checksum;
+
+  /// The post ID with the variant suffix and the media extension.
   final String filename;
+
+  /// The decoded last segment of the media URL, which some sources fill with
+  /// the post's tags, made safe for any file system and given the extension
+  /// of [filename]. None when the URL names no usable file.
+  final String? originalFilename;
 
   const PreparedDownload({
     required this.sourceId,
@@ -111,6 +118,7 @@ class PreparedDownload {
     required this.allowedMediaKinds,
     this.checksum,
     required this.filename,
+    this.originalFilename,
   });
 
   @override
@@ -123,7 +131,8 @@ class PreparedDownload {
       expectedBytesDecimal.hashCode ^
       allowedMediaKinds.hashCode ^
       checksum.hashCode ^
-      filename.hashCode;
+      filename.hashCode ^
+      originalFilename.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -138,7 +147,8 @@ class PreparedDownload {
           expectedBytesDecimal == other.expectedBytesDecimal &&
           allowedMediaKinds == other.allowedMediaKinds &&
           checksum == other.checksum &&
-          filename == other.filename;
+          filename == other.filename &&
+          originalFilename == other.originalFilename;
 }
 
 enum UgoiraExport { losslessWebp, originalZip }

@@ -21,6 +21,9 @@ booruError:
   authenticationRequired: この画像ソースにログインしてから再試行してください。
   authenticationRejected: 画像ソースがアカウント認証情報を拒否しました。
   permissionDenied: 画像ソースがこのリソースへのアクセスを拒否しました。
+  anonymousAccessRefused: "画像ソースがアカウントなしのアクセスを拒否しました。時間をおいて再試行してください。"
+  tagLimitReached: "この画像ソースでは一度に検索できるタグ数に上限があります。タグを減らしてください。"
+  membersOnly: "この投稿は画像ソースの会員のみ閲覧できます。"
   rateLimited: "画像ソースが一時的にリクエストを制限しています。しばらくお待ちください。"
   challengeRequired: "画像ソースでブラウザによる確認が必要です。ブラウザで開いて確認を完了するか、別の画像ソースを選択してください。"
   routeUnavailable: "このドメインのルートがありません。ネットワーク設定で更新してください。システム DNS には切り替えません。"
@@ -39,6 +42,25 @@ update:
   selectDownloadUrlFailed: ダウンロードURLが見つかりません。\nプロジェクトページにアクセスし、手動で更新するか、プロジェクトのIssueページでヘルプを求めてください。
   newVersionFound: "新しいバージョン $version があります。「このアプリについて」から更新できます。"
   noNewVersionFound: 新しいバージョンが見つかりません。
+  downloading: "バージョン $version をダウンロード中"
+  reconnecting: "接続が切れました。再接続しています"
+  ready: "バージョン $version をインストールできます"
+  restart: "再起動して更新"
+  restarting: "更新のため再起動しています"
+  downloadFailed: "アップデートをダウンロードできませんでした。"
+  installFailed: "アップデートをインストールできませんでした。"
+  untrusted: "アップデートを検証できないため、拒否しました。"
+  install: "インストール"
+  confirmInstall: "システムのダイアログでインストールを確認してください。"
+  allowInstalls: "システム設定で BooruFlow にアプリのインストールを許可してから、もう一度「インストール」を選んでください。"
+  restartWithDownloadsTitle: "ダウンロードが残っていますが再起動しますか？"
+  restartWithDownloadsMessage: "未完了のダウンロード: $count 件。再起動すると中断されます。停止したものはダウンロード画面で再試行できます。"
+  restartAnyway: "再起動する"
+  installWithDownloadsTitle: "ダウンロードが残っていますがインストールしますか？"
+  installWithDownloadsMessage: "未完了のダウンロード: $count 件。インストールするとアプリが終了し、中断されます。停止したものはダウンロード画面で再試行できます。"
+  installAnyway: "インストールする"
+  getInstaller: "自動更新できる版を入手"
+  getInstallerHint: "インストールするとアプリ内で更新できます。アカウント、設定、ダウンロード履歴は残ります。"
 
 postList:
   short: "ホーム"
@@ -209,6 +231,10 @@ settings:
   thumbnailLarge: "大"
   maxConcurrentDownloads: "同時ダウンロード"
   maxSegmentsPerTask: "タスクごとの分割数"
+  fileNames: "ファイル名"
+  fileNamePostId: "作品 ID"
+  fileNameOriginal: "元のファイル名"
+  fileNameHelp: "サイトによっては元のファイル名にタグが入ります。"
   platformDefault: "システムの既定値"
   system: "システム"
   light: "ライト"
@@ -337,6 +363,7 @@ settings:
       setToPlatformDefault: "ダウンロード先をシステムの既定値に戻しました。"
       pathNotAbsolute: パスは絶対パスである必要があります。
       pathNotWritable: パスに書き込みできません。
+      pathInProgramFolder: ダウンロードしたファイルがアプリのフォルダー内に保存され、アップデートやアンインストールで削除されます。別のフォルダーを選択してください。
 
   bypassSniDialog:
     title: SNI をバイパス
@@ -651,14 +678,6 @@ navigation:
   downloadsEmpty: "ダウンロードはここに表示されます"
   settingsEmpty: "BooruFlowを使いやすく"
 
-favorites:
-  allSources: "すべてのソース"
-  loading: "お気に入りを読み込み中"
-  loadFailed: "お気に入りを読み込めませんでした"
-  empty: "お気に入りはまだありません"
-  addToFavorites: "お気に入りに追加"
-  removeFromFavorites: "お気に入りから削除"
-
 settingsV2:
   predictiveBack: "予測型「戻る」"
   predictiveBackScope: "アプリ内の戻る動作をプレビューします。ホーム画面に戻るアニメーションはシステムが制御します。"
@@ -746,3 +765,13 @@ ugoira:
   ugoiraFrameTooLarge: "フレームがサイズの上限を超えています。"
   ugoiraEncodeFailed: "アニメーションをエンコードできませんでした。"
   ugoiraOutputTooLarge: "出力ファイルがサイズの上限を超えています。"
+
+favorites:
+  add: "お気に入りに追加"
+  remove: "お気に入りから削除"
+  added: "お気に入りに追加しました"
+  removed: "お気に入りから削除しました"
+  saveFailed: "お気に入りを保存できませんでした"
+  empty: "お気に入りはまだありません"
+  emptyMessage: "お気に入りに追加した作品がここに表示されます。"
+  allSources: "すべてのサイト"

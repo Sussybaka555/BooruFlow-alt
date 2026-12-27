@@ -21,6 +21,9 @@ booruError:
   authenticationRequired: Sign in to this source and try again.
   authenticationRejected: The source rejected the account credentials.
   permissionDenied: The source denied access to this resource.
+  anonymousAccessRefused: "The source refused access without an account. Try again later."
+  tagLimitReached: "This source limits how many tags one search can use. Remove some and try again."
+  membersOnly: "Only members of this source can view this post."
   rateLimited: "The source is limiting requests. Access will resume shortly."
   challengeRequired: "The source requires browser verification. Try opening it in a browser to complete verification, or choose another source."
   routeUnavailable: "No route is available for this domain. Refresh routes in Network settings; system DNS fallback is disabled."
@@ -39,6 +42,25 @@ update:
   selectDownloadUrlFailed: Unable to find download URL.\nPlease visit the project page to manually update or seek help on the project issue page.
   newVersionFound: "Version $version is available. Open About to download the update."
   noNewVersionFound: No new version found.
+  downloading: "Downloading version $version"
+  reconnecting: "Connection lost, reconnecting"
+  ready: "Version $version is ready to install"
+  restart: "Restart to update"
+  restarting: "Restarting to update"
+  downloadFailed: "The update could not be downloaded."
+  installFailed: "The update could not be installed."
+  untrusted: "The update could not be verified and was refused."
+  install: "Install"
+  confirmInstall: "Confirm the installation in the system dialog."
+  allowInstalls: "Allow BooruFlow to install apps in the system settings, then choose Install again."
+  restartWithDownloadsTitle: "Restart with unfinished downloads?"
+  restartWithDownloadsMessage: "Unfinished downloads: $count. Restarting interrupts them; you can retry any that stopped on the Downloads page."
+  restartAnyway: "Restart anyway"
+  installWithDownloadsTitle: "Install with unfinished downloads?"
+  installWithDownloadsMessage: "Unfinished downloads: $count. Installing closes the app and interrupts them; you can retry any that stopped on the Downloads page."
+  installAnyway: "Install anyway"
+  getInstaller: "Get the self-updating version"
+  getInstallerHint: "Install it to update inside the app. Your accounts, settings and downloads are kept."
 
 postList:
   short: "Home"
@@ -215,6 +237,10 @@ settings:
   thumbnailLarge: "Large"
   maxConcurrentDownloads: "Concurrent downloads"
   maxSegmentsPerTask: "Segments per task"
+  fileNames: "File names"
+  fileNamePostId: "Post ID"
+  fileNameOriginal: "Original name"
+  fileNameHelp: "Some sites put tags in original names."
   platformDefault: Platform default
   system: "System"
   light: "Light"
@@ -343,6 +369,7 @@ settings:
       setToPlatformDefault: Directory set to platform default.
       pathNotAbsolute: Directory path must be absolute.
       pathNotWritable: Directory path is not writable.
+      pathInProgramFolder: "Downloads would end up in the program folder, where an update or uninstalling removes them. Choose another directory."
 
   bypassSniDialog:
     title: Bypass SNI
@@ -663,14 +690,6 @@ navigation:
   downloadsEmpty: "Your downloads appear here"
   settingsEmpty: "Make BooruFlow yours"
 
-favorites:
-  allSources: "All sources"
-  loading: "Loading favorites"
-  loadFailed: "Could not load favorites"
-  empty: "No favorites yet"
-  addToFavorites: "Add to favorites"
-  removeFromFavorites: "Remove from favorites"
-
 settingsV2:
   predictiveBack: "Predictive back"
   predictiveBackScope: "Previews returns within the app. Returning to the home screen uses the system animation."
@@ -759,3 +778,13 @@ ugoira:
   ugoiraFrameTooLarge: "An animation frame exceeds the size limit."
   ugoiraEncodeFailed: "The animation could not be encoded."
   ugoiraOutputTooLarge: "The encoded animation exceeds the size limit."
+
+favorites:
+  add: "Add to favorites"
+  remove: "Remove from favorites"
+  added: "Added to favorites"
+  removed: "Removed from favorites"
+  saveFailed: "Couldn't save favorites"
+  empty: "No favorites yet"
+  emptyMessage: "Posts you favorite appear here."
+  allSources: "All sources"

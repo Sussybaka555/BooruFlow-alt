@@ -7,6 +7,7 @@ import 'package:booruflow/core/media/image_clipboard.dart';
 import 'package:booruflow/features/booru/booru_logic.dart';
 import 'package:booruflow/features/downloads/logic.dart';
 import 'package:booruflow/features/downloads/services/booru_downloads.dart';
+import 'package:booruflow/features/favorites/favorite_actions.dart';
 import 'package:booruflow/features/posts/models/post.dart';
 import 'package:booruflow/features/posts/post_actions.dart';
 import 'package:booruflow/features/search/logic.dart';
@@ -19,7 +20,6 @@ import 'package:booruflow/intl/translations.g.dart';
 import 'package:booruflow/shared/app_navigation.dart';
 import 'package:booruflow/src/rust/api/booru_models.dart';
 import 'package:booruflow/ui/custom/download_flight.dart';
-import 'package:booruflow/ui/custom/favorite_toggle_button.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frost_ui/frost_ui.dart';
@@ -210,6 +210,7 @@ class PostDetailActions extends ConsumerWidget {
     final canCopy = _canCopy(ref);
     final entries = [
       if (folded) ...[
+        favoriteMenuAction(ref, post),
         if (_canOpenOriginal)
           FrostMenuAction(
             t.postDetail.viewOriginal,
@@ -231,9 +232,8 @@ class PostDetailActions extends ConsumerWidget {
       children: [
         _download(context, ref, text: downloadText),
         const SizedBox(width: FrostGap.related),
-        FavoriteToggleButton(post: post),
         if (!folded) ...[
-          const SizedBox(width: FrostGap.related),
+          FavoriteButton(post: post),
           if (_canOpenOriginal)
             originalText
                 ? FrostButton.tinted(

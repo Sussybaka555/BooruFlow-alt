@@ -19,7 +19,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.normalllll.booruflow.fav"
+        applicationId = "io.github.normalllll.booruflow.alt"
         minSdk = 26
         targetSdk = 37
         versionCode = flutter.versionCode
@@ -37,30 +37,21 @@ android {
 
     signingConfigs {
         create("release") {
-            if (project.hasProperty("KEYSTORE_FILE") &&
-                project.hasProperty("KEYSTORE_PASSWORD") &&
-                project.hasProperty("KEY_ALIAS")
-            ) {
-                storeFile = file(project.property("KEYSTORE_FILE") as String)
-                storePassword = project.property("KEYSTORE_PASSWORD") as String
-                keyAlias = project.property("KEY_ALIAS") as String
-                keyPassword = project.property("KEY_PASSWORD") as String
-            } else {
-                throw GradleException("Missing required signing properties. Make sure to provide MY_KEYSTORE_FILE, MY_KEYSTORE_PASSWORD, and MY_KEY_ALIAS.")
+            fun required(name: String) = System.getenv(name)?.takeIf { it.isNotBlank() }
+                ?: throw GradleException("Missing signing variable: $name")
+            if (gradle.startParameter.taskNames.any { !it.contains("debug", true) }) {
+                storeFile = file(required("BOORUFLOW_KEYSTORE_FILE"))
+                storeType = "PKCS12"
+                storePassword = required("BOORUFLOW_KEYSTORE_PASSWORD")
+                keyAlias = required("BOORUFLOW_KEY_ALIAS")
+                keyPassword = required("BOORUFLOW_KEY_PASSWORD")
             }
         }
     }
 
     buildTypes {
         getByName("release") {
-            signingConfig = if (
-                rootProject.file("key.properties").exists() &&
-                signingConfigs.getByName("release").storeFile?.exists() == true
-            ) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -74,8 +65,8 @@ android {
         abi {
             isEnable = true
             reset()
-            include("armeabi-v7a", "arm64-v8a", "x86_64")
-            isUniversalApk = true
+            include("arm64-v8a")
+            isUniversalApk = false
         }
     }
 }

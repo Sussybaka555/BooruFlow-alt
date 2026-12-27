@@ -3,14 +3,22 @@ import 'dart:ffi';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:booruflow/app/app_router.dart';
+import 'package:booruflow/core/settings/logic.dart';
+import 'package:booruflow/dev/sample_updates.dart';
+import 'package:booruflow/features/update/app_updates.dart';
+import 'package:booruflow/features/update/logic.dart';
 import 'package:booruflow/shared/app_toast.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_driver/driver_extension.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ProviderContainer, ProviderScope;
 import 'package:flutter_test/flutter_test.dart'
     show simulateKeyDownEvent, simulateKeyUpEvent;
+import 'package:frost_ui/frost_ui.dart' show FrostThemeMode;
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'sample_main.dart' show startSample;
@@ -126,6 +134,8 @@ const _keys = {
 // `--real-data` browses the real sources instead of the sample data, still in
 // the isolated profile. iOS and Android get no entrypoint arguments, so
 // `flutter run` there passes `--dart-define=BOORUFLOW_REAL_DATA=true`.
+// `--keep-profile` starts on the isolated profile the last run left, to check
+// what survives a restart.
 Future<void> main(List<String> args) async {
   enableFlutterDriverExtension(
     enableTextEntryEmulation: false,
@@ -150,12 +160,14 @@ Future<void> main(List<String> args) async {
           final kind = Platform.isIOS || Platform.isAndroid
               ? PointerDeviceKind.touch
               : PointerDeviceKind.mouse;
+          // `buttons` 2 is a secondary click, which opens context menus.
           GestureBinding.instance.handlePointerEvent(
             PointerDownEvent(
               pointer: 9001,
               kind: kind,
               device: 9,
               position: at,
+              buttons: _num(request['buttons'] ?? kPrimaryButton).toInt(),
             ),
           );
           GestureBinding.instance.handlePointerEvent(
@@ -199,8 +211,39 @@ Future<void> main(List<String> args) async {
           await SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
           await _frame();
           return jsonEncode(_state());
+        case 'theme':
+          // Light or dark, as the appearance setting would set it.
+          final settings = _container().read(settingsProvider);
+          await _container()
+              .read(settingsProvider.notifier)
+              .setAppearance(
+                settings.appearance.copyWith(
+                  mode: FrostThemeMode.values.byName(
+                    request['value']! as String,
+                  ),
+                ),
+              );
+          await _frame();
+          return jsonEncode(_state());
+        case 'textScale':
+          // The text size of the whole app: a factor such as 1 or 2.
+          _textScale.value = double.parse(request['value']! as String);
+          await _frame();
+          return jsonEncode(_state());
+        case 'update':
+          // About with what the sample updater finds, by [SampleUpdate] name.
+          sampleUpdate = SampleUpdate.values.byName(
+            request['value']! as String,
+          );
+          _container().invalidate(appUpdaterProvider);
+          AppRouter.router.go('/settings/about');
+          await _container().read(appUpdaterProvider).checkQuietly();
+          await _frame();
+          return jsonEncode(_state());
         case 'errors':
           return jsonEncode(_errors);
+        case 'frames':
+          return jsonEncode(_takeFrames());
         case 'toast':
           AppToast.show(request['text']! as String);
           await _frame();
@@ -274,7 +317,12 @@ Future<void> main(List<String> args) async {
     present(details);
   };
   const realData = bool.fromEnvironment('BOORUFLOW_REAL_DATA');
-  await startSample(sampleData: !realData && !args.contains('--real-data'));
+  await startSample(
+    sampleData: !realData && !args.contains('--real-data'),
+    keepProfile: args.contains('--keep-profile'),
+    host: _scaledText,
+  );
+  WidgetsBinding.instance.addTimingsCallback(_frames.addAll);
   // The iOS Simulator session checks the app's bundle identifier.
   _bundleId = (await PackageInfo.fromPlatform()).packageName;
   if (Platform.isAndroid) {
@@ -283,17 +331,68 @@ Future<void> main(List<String> args) async {
     final token = '$pid-${DateTime.now().microsecondsSinceEpoch}';
     // The isolated profile redirects path_provider, so name the app's own
     // files directory directly.
-    await File(
-      '/data/data/$_bundleId/files/capture-instance',
-    ).writeAsString(token);
+    await File('/data/data/$_bundleId/files/capture-instance')
+        .writeAsString(token);
     _instanceToken = token;
   }
 }
+
+/// The factor of the `textScale` command; null follows the system.
+final _textScale = ValueNotifier<double?>(null);
+
+Widget _scaledText(Widget app) => MediaQuery.fromView(
+  view: WidgetsBinding.instance.platformDispatcher.implicitView!,
+  child: ValueListenableBuilder(
+    valueListenable: _textScale,
+    builder: (context, scale, app) {
+      final media = MediaQuery.of(context);
+      return MediaQuery(
+        data: scale == null
+            ? media
+            : media.copyWith(textScaler: TextScaler.linear(scale)),
+        child: app!,
+      );
+    },
+    child: app,
+  ),
+);
+
+ProviderContainer _container() =>
+    ProviderScope.containerOf(AppRouter.rootNavigatorKey.currentContext!);
 
 String? _bundleId;
 String? _instanceToken;
 
 final _errors = <String>[];
+final _frames = <ui.FrameTiming>[];
+
+/// Build and raster times, in milliseconds, of the frames drawn since the last
+/// call. Only a profile build gives times comparable with a release.
+Map<String, Object?> _takeFrames() {
+  Map<String, Object?> summary(Duration Function(ui.FrameTiming) part) {
+    final times = [for (final frame in _frames) part(frame).inMicroseconds]
+      ..sort();
+    double at(double share) =>
+        times[((times.length - 1) * share).round()] / 1e3;
+    return {
+      'p50': at(.5),
+      'p90': at(.9),
+      'p99': at(.99),
+      'max': at(1),
+      'over16ms': times.where((time) => time > 16667).length,
+    };
+  }
+
+  final result = _frames.isEmpty
+      ? const {'count': 0}
+      : {
+          'count': _frames.length,
+          'build': summary((frame) => frame.buildDuration),
+          'raster': summary((frame) => frame.rasterDuration),
+        };
+  _frames.clear();
+  return result;
+}
 
 // The automation tool passes request arguments as strings.
 num _num(Object? value) => value is num ? value : num.parse('$value');

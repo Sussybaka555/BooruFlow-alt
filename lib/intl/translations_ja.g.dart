@@ -108,9 +108,6 @@ class TranslationsJa extends Translations
   late final _Translations$navigation$ja navigation =
       _Translations$navigation$ja._(_root);
   @override
-  late final _Translations$favorites$ja favorites =
-      _Translations$favorites$ja._(_root);
-  @override
   late final _Translations$settingsV2$ja settingsV2 =
       _Translations$settingsV2$ja._(_root);
   @override
@@ -121,6 +118,9 @@ class TranslationsJa extends Translations
       _Translations$verificationPage$ja._(_root);
   @override
   late final _Translations$ugoira$ja ugoira = _Translations$ugoira$ja._(_root);
+  @override
+  late final _Translations$favorites$ja favorites =
+      _Translations$favorites$ja._(_root);
 }
 
 // Path: generic
@@ -185,6 +185,13 @@ class _Translations$booruError$ja extends Translations$booruError$en {
   @override
   String get permissionDenied => '画像ソースがこのリソースへのアクセスを拒否しました。';
   @override
+  String get anonymousAccessRefused =>
+      '画像ソースがアカウントなしのアクセスを拒否しました。時間をおいて再試行してください。';
+  @override
+  String get tagLimitReached => 'この画像ソースでは一度に検索できるタグ数に上限があります。タグを減らしてください。';
+  @override
+  String get membersOnly => 'この投稿は画像ソースの会員のみ閲覧できます。';
+  @override
   String get rateLimited => '画像ソースが一時的にリクエストを制限しています。しばらくお待ちください。';
   @override
   String get challengeRequired =>
@@ -231,6 +238,47 @@ class _Translations$update$ja extends Translations$update$en {
       '新しいバージョン ${version} があります。「このアプリについて」から更新できます。';
   @override
   String get noNewVersionFound => '新しいバージョンが見つかりません。';
+  @override
+  String downloading({required Object version}) => 'バージョン ${version} をダウンロード中';
+  @override
+  String get reconnecting => '接続が切れました。再接続しています';
+  @override
+  String ready({required Object version}) => 'バージョン ${version} をインストールできます';
+  @override
+  String get restart => '再起動して更新';
+  @override
+  String get restarting => '更新のため再起動しています';
+  @override
+  String get downloadFailed => 'アップデートをダウンロードできませんでした。';
+  @override
+  String get installFailed => 'アップデートをインストールできませんでした。';
+  @override
+  String get untrusted => 'アップデートを検証できないため、拒否しました。';
+  @override
+  String get install => 'インストール';
+  @override
+  String get confirmInstall => 'システムのダイアログでインストールを確認してください。';
+  @override
+  String get allowInstalls =>
+      'システム設定で BooruFlow にアプリのインストールを許可してから、もう一度「インストール」を選んでください。';
+  @override
+  String get restartWithDownloadsTitle => 'ダウンロードが残っていますが再起動しますか？';
+  @override
+  String restartWithDownloadsMessage({required Object count}) =>
+      '未完了のダウンロード: ${count} 件。再起動すると中断されます。停止したものはダウンロード画面で再試行できます。';
+  @override
+  String get restartAnyway => '再起動する';
+  @override
+  String get installWithDownloadsTitle => 'ダウンロードが残っていますがインストールしますか？';
+  @override
+  String installWithDownloadsMessage({required Object count}) =>
+      '未完了のダウンロード: ${count} 件。インストールするとアプリが終了し、中断されます。停止したものはダウンロード画面で再試行できます。';
+  @override
+  String get installAnyway => 'インストールする';
+  @override
+  String get getInstaller => '自動更新できる版を入手';
+  @override
+  String get getInstallerHint => 'インストールするとアプリ内で更新できます。アカウント、設定、ダウンロード履歴は残ります。';
 }
 
 // Path: postList
@@ -608,6 +656,14 @@ class _Translations$settings$ja extends Translations$settings$en {
   String get maxConcurrentDownloads => '同時ダウンロード';
   @override
   String get maxSegmentsPerTask => 'タスクごとの分割数';
+  @override
+  String get fileNames => 'ファイル名';
+  @override
+  String get fileNamePostId => '作品 ID';
+  @override
+  String get fileNameOriginal => '元のファイル名';
+  @override
+  String get fileNameHelp => 'サイトによっては元のファイル名にタグが入ります。';
   @override
   String get platformDefault => 'システムの既定値';
   @override
@@ -1299,29 +1355,6 @@ class _Translations$navigation$ja extends Translations$navigation$en {
   String get settingsEmpty => 'BooruFlowを使いやすく';
 }
 
-// Path: favorites
-class _Translations$favorites$ja extends Translations$favorites$en {
-  _Translations$favorites$ja._(TranslationsJa root)
-    : this._root = root,
-      super.internal(root);
-
-  final TranslationsJa _root; // ignore: unused_field
-
-  // Translations
-  @override
-  String get allSources => 'すべてのソース';
-  @override
-  String get loading => 'お気に入りを読み込み中';
-  @override
-  String get loadFailed => 'お気に入りを読み込めませんでした';
-  @override
-  String get empty => 'お気に入りはまだありません';
-  @override
-  String get addToFavorites => 'お気に入りに追加';
-  @override
-  String get removeFromFavorites => 'お気に入りから削除';
-}
-
 // Path: settingsV2
 class _Translations$settingsV2$ja extends Translations$settingsV2$en {
   _Translations$settingsV2$ja._(TranslationsJa root)
@@ -1530,6 +1563,33 @@ class _Translations$ugoira$ja extends Translations$ugoira$en {
   String get ugoiraEncodeFailed => 'アニメーションをエンコードできませんでした。';
   @override
   String get ugoiraOutputTooLarge => '出力ファイルがサイズの上限を超えています。';
+}
+
+// Path: favorites
+class _Translations$favorites$ja extends Translations$favorites$en {
+  _Translations$favorites$ja._(TranslationsJa root)
+    : this._root = root,
+      super.internal(root);
+
+  final TranslationsJa _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get add => 'お気に入りに追加';
+  @override
+  String get remove => 'お気に入りから削除';
+  @override
+  String get added => 'お気に入りに追加しました';
+  @override
+  String get removed => 'お気に入りから削除しました';
+  @override
+  String get saveFailed => 'お気に入りを保存できませんでした';
+  @override
+  String get empty => 'お気に入りはまだありません';
+  @override
+  String get emptyMessage => 'お気に入りに追加した作品がここに表示されます。';
+  @override
+  String get allSources => 'すべてのサイト';
 }
 
 // Path: downloads.messages
@@ -1987,6 +2047,9 @@ class _Translations$settings$downloadDirectoryDialog$messages$ja
   String get pathNotAbsolute => 'パスは絶対パスである必要があります。';
   @override
   String get pathNotWritable => 'パスに書き込みできません。';
+  @override
+  String get pathInProgramFolder =>
+      'ダウンロードしたファイルがアプリのフォルダー内に保存され、アップデートやアンインストールで削除されます。別のフォルダーを選択してください。';
 }
 
 /// The flat map containing all translations for locale <ja>.
@@ -2021,6 +2084,11 @@ extension on TranslationsJa {
           'booruError.authenticationRequired' => 'この画像ソースにログインしてから再試行してください。',
           'booruError.authenticationRejected' => '画像ソースがアカウント認証情報を拒否しました。',
           'booruError.permissionDenied' => '画像ソースがこのリソースへのアクセスを拒否しました。',
+          'booruError.anonymousAccessRefused' =>
+            '画像ソースがアカウントなしのアクセスを拒否しました。時間をおいて再試行してください。',
+          'booruError.tagLimitReached' =>
+            'この画像ソースでは一度に検索できるタグ数に上限があります。タグを減らしてください。',
+          'booruError.membersOnly' => 'この投稿は画像ソースの会員のみ閲覧できます。',
           'booruError.rateLimited' => '画像ソースが一時的にリクエストを制限しています。しばらくお待ちください。',
           'booruError.challengeRequired' =>
             '画像ソースでブラウザによる確認が必要です。ブラウザで開いて確認を完了するか、別の画像ソースを選択してください。',
@@ -2042,6 +2110,35 @@ extension on TranslationsJa {
             required Object version,
           }) => '新しいバージョン ${version} があります。「このアプリについて」から更新できます。',
           'update.noNewVersionFound' => '新しいバージョンが見つかりません。',
+          'update.downloading' => ({
+            required Object version,
+          }) => 'バージョン ${version} をダウンロード中',
+          'update.reconnecting' => '接続が切れました。再接続しています',
+          'update.ready' => ({
+            required Object version,
+          }) => 'バージョン ${version} をインストールできます',
+          'update.restart' => '再起動して更新',
+          'update.restarting' => '更新のため再起動しています',
+          'update.downloadFailed' => 'アップデートをダウンロードできませんでした。',
+          'update.installFailed' => 'アップデートをインストールできませんでした。',
+          'update.untrusted' => 'アップデートを検証できないため、拒否しました。',
+          'update.install' => 'インストール',
+          'update.confirmInstall' => 'システムのダイアログでインストールを確認してください。',
+          'update.allowInstalls' =>
+            'システム設定で BooruFlow にアプリのインストールを許可してから、もう一度「インストール」を選んでください。',
+          'update.restartWithDownloadsTitle' => 'ダウンロードが残っていますが再起動しますか？',
+          'update.restartWithDownloadsMessage' => ({
+            required Object count,
+          }) => '未完了のダウンロード: ${count} 件。再起動すると中断されます。停止したものはダウンロード画面で再試行できます。',
+          'update.restartAnyway' => '再起動する',
+          'update.installWithDownloadsTitle' => 'ダウンロードが残っていますがインストールしますか？',
+          'update.installWithDownloadsMessage' => ({
+            required Object count,
+          }) => '未完了のダウンロード: ${count} 件。インストールするとアプリが終了し、中断されます。停止したものはダウンロード画面で再試行できます。',
+          'update.installAnyway' => 'インストールする',
+          'update.getInstaller' => '自動更新できる版を入手',
+          'update.getInstallerHint' =>
+            'インストールするとアプリ内で更新できます。アカウント、設定、ダウンロード履歴は残ります。',
           'postList.short' => 'ホーム',
           'postList.title' => 'ホーム',
           'postList.titleWithTags' => ({
@@ -2235,6 +2332,10 @@ extension on TranslationsJa {
           'settings.thumbnailLarge' => '大',
           'settings.maxConcurrentDownloads' => '同時ダウンロード',
           'settings.maxSegmentsPerTask' => 'タスクごとの分割数',
+          'settings.fileNames' => 'ファイル名',
+          'settings.fileNamePostId' => '作品 ID',
+          'settings.fileNameOriginal' => '元のファイル名',
+          'settings.fileNameHelp' => 'サイトによっては元のファイル名にタグが入ります。',
           'settings.platformDefault' => 'システムの既定値',
           'settings.system' => 'システム',
           'settings.light' => 'ライト',
@@ -2376,6 +2477,7 @@ extension on TranslationsJa {
             'パスは絶対パスである必要があります。',
           'settings.downloadDirectoryDialog.messages.pathNotWritable' =>
             'パスに書き込みできません。',
+          'settings.downloadDirectoryDialog.messages.pathInProgramFolder' => 'ダウンロードしたファイルがアプリのフォルダー内に保存され、アップデートやアンインストールで削除されます。別のフォルダーを選択してください。',
           'settings.bypassSniDialog.title' => 'SNI をバイパス',
           'settings.maxSegmentsPerTaskDialog.title' => 'タスクごとの最大分割数',
           'discovery.mode' => '表示',
@@ -2624,6 +2726,9 @@ extension on TranslationsJa {
             required Object failed,
           }) => '一括ダウンロード終了：${saved} 枚を保存、${failed} 枚が失敗またはキャンセル。',
           'batchDownload.done' => '完了',
+          _ => null,
+        } ??
+        switch (path) {
           'batchDownload.back' => '戻る',
           'batchDownload.first' => '先頭 N 枚',
           'batchDownload.addedCount' =>
@@ -2656,9 +2761,6 @@ extension on TranslationsJa {
           'frost.more' => 'その他',
           'frost.expandNavigation' => 'サイドバーを開く',
           'frost.collapseNavigation' => 'サイドバーを閉じる',
-          _ => null,
-        } ??
-        switch (path) {
           'frost.clearText' => '入力を消去',
           'frost.search' => '検索',
           'frost.noResults' => ({
@@ -2748,12 +2850,6 @@ extension on TranslationsJa {
           'navigation.searchEmpty' => 'タグで作品を検索',
           'navigation.downloadsEmpty' => 'ダウンロードはここに表示されます',
           'navigation.settingsEmpty' => 'BooruFlowを使いやすく',
-          'favorites.allSources' => 'すべてのソース',
-          'favorites.loading' => 'お気に入りを読み込み中',
-          'favorites.loadFailed' => 'お気に入りを読み込めませんでした',
-          'favorites.empty' => 'お気に入りはまだありません',
-          'favorites.addToFavorites' => 'お気に入りに追加',
-          'favorites.removeFromFavorites' => 'お気に入りから削除',
           'settingsV2.predictiveBack' => '予測型「戻る」',
           'settingsV2.predictiveBackScope' =>
             'アプリ内の戻る動作をプレビューします。ホーム画面に戻るアニメーションはシステムが制御します。',
@@ -2848,6 +2944,14 @@ extension on TranslationsJa {
           'ugoira.ugoiraFrameTooLarge' => 'フレームがサイズの上限を超えています。',
           'ugoira.ugoiraEncodeFailed' => 'アニメーションをエンコードできませんでした。',
           'ugoira.ugoiraOutputTooLarge' => '出力ファイルがサイズの上限を超えています。',
+          'favorites.add' => 'お気に入りに追加',
+          'favorites.remove' => 'お気に入りから削除',
+          'favorites.added' => 'お気に入りに追加しました',
+          'favorites.removed' => 'お気に入りから削除しました',
+          'favorites.saveFailed' => 'お気に入りを保存できませんでした',
+          'favorites.empty' => 'お気に入りはまだありません',
+          'favorites.emptyMessage' => 'お気に入りに追加した作品がここに表示されます。',
+          'favorites.allSources' => 'すべてのサイト',
           _ => null,
         };
   }

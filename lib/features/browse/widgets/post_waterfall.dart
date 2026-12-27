@@ -4,6 +4,8 @@ import 'package:booruflow/app/frost_config.dart';
 import 'package:booruflow/core/settings/logic.dart';
 import 'package:booruflow/features/browse/collection_logic.dart';
 import 'package:booruflow/features/browse/widgets/browse_card.dart';
+import 'package:booruflow/features/favorites/favorite_actions.dart'
+    show favoriteIcon;
 import 'package:booruflow/features/posts/models/post.dart';
 import 'package:booruflow/intl/translations.g.dart';
 import 'package:booruflow/shared/app_navigation.dart';
@@ -117,19 +119,11 @@ class PostGrid extends ConsumerWidget {
     required this.source,
     required this.controller,
     required this.collection,
-    this.showFavoriteAction = false,
-    this.empty,
     super.key,
   });
   final PostListSource source;
   final FrostWaterfallController controller;
   final CollectionKey collection;
-
-  /// Shows the favorites heart on every card.
-  final bool showFavoriteAction;
-
-  /// Replaces the collection-specific empty state.
-  final Widget? empty;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -149,26 +143,29 @@ class PostGrid extends ConsumerWidget {
         bottom: FrostGap.section,
       ),
       firstLoadSkeleton: BrowseSkeleton(preferredTileWidth: width),
-      empty:
-          empty ??
-          FrostEmptyState(
-            icon: appIcons.empty,
-            title: switch ((filtered, collection.request)) {
-              (true, _) => labels.discovery.noFilteredPosts,
-              (_, TagSearchCollectionRequest()) => labels.discovery.noSearchResults,
-              _ => labels.discovery.noFeedPosts,
-            },
-            actionLabel: filtered ? labels.discovery.resetFilters : null,
-            onAction: filtered
-                ? () => ref.read(settingsProvider.notifier).setRatings(const [])
-                : null,
-          ),
+      empty: FrostEmptyState(
+        icon: collection.request is FavoritesCollectionRequest
+            ? favoriteIcon
+            : appIcons.empty,
+        title: switch ((filtered, collection.request)) {
+          (true, _) => labels.discovery.noFilteredPosts,
+          (_, TagSearchCollectionRequest()) => labels.discovery.noSearchResults,
+          (_, FavoritesCollectionRequest()) => labels.favorites.empty,
+          _ => labels.discovery.noFeedPosts,
+        },
+        message: collection.request is FavoritesCollectionRequest
+            ? labels.favorites.emptyMessage
+            : null,
+        actionLabel: filtered ? labels.discovery.resetFilters : null,
+        onAction: filtered
+            ? () => ref.read(settingsProvider.notifier).setRatings(const [])
+            : null,
+      ),
       itemBuilder: (context, post, index) => BrowseCard(
         key: ValueKey(post.postKey),
         post: post,
         imageRefreshRevision: source.refreshRevision,
         onRefresh: () => unawaited(source.refresh(true)),
-        showFavoriteAction: showFavoriteAction,
         onTap: (tag, preview) => context.pushPost(
           post,
           collection: source.items,

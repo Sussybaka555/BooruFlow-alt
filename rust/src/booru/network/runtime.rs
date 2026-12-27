@@ -1,15 +1,17 @@
 use crate::api::booru_auth::AuthState;
 use crate::api::booru_models::{BooruEngineConfig, HttpHeader, NetworkFallbackMode};
+use crate::booru::adapters::{sankaku, zerochan};
 use crate::booru::auth::SessionStore;
 use crate::booru::error::{BooruError, BooruErrorCode, BooruResult, RecoveryAction};
+use crate::booru::media::transport::{expired_error, is_expired_redirect};
 use crate::booru::network::challenge::looks_like_challenge;
 use crate::booru::network::rate_limit::RateLimiter;
 use crate::booru::network::route_cache::RouteCache;
 use crate::booru::source::{ProtocolFamily, SourceDefinition};
 use crate::booru::user_agent::{normalize_user_agent, BROWSER_USER_AGENT};
 use reqwest::header::{
-    HeaderMap, HeaderName, HeaderValue, ACCEPT, AUTHORIZATION, COOKIE, HOST, LOCATION, REFERER,
-    RETRY_AFTER, USER_AGENT,
+    HeaderMap, HeaderName, HeaderValue, ACCEPT, ACCEPT_ENCODING, AUTHORIZATION, COOKIE, HOST,
+    LOCATION, REFERER, RETRY_AFTER, USER_AGENT,
 };
 use reqwest::{Client, StatusCode, Url};
 use std::collections::HashMap;
@@ -63,6 +65,9 @@ pub struct NetworkRuntime {
     limiters: HashMap<&'static str, Arc<RateLimiter>>,
     cooldowns: Arc<Mutex<HashMap<&'static str, std::time::Instant>>>,
     pub route_cache: Arc<RouteCache>,
+    /// Made on the first Zerochan request, so that no other source depends
+    /// on the identifier being stored.
+    zerochan_user_agent: Arc<Mutex<Option<String>>>,
 }
 
 impl NetworkRuntime {
@@ -95,6 +100,33 @@ impl NetworkRuntime {
         }
     }
 
+    /// The error of an HTTP 429 answer. The source is left alone for a while
+    /// only if the answer is about the rate of requests, not about what the
+    /// request asked for.
+    async fn too_many_requests(
+        &self,
+        source: &SourceDefinition,
+        response: reqwest::Response,
+        retry_after: Option<u32>,
+    ) -> BooruError {
+        let seconds = retry_after.unwrap_or(60);
+        let body = response.bytes().await.unwrap_or_default();
+        let error = refine_status(
+            source,
+            classify_status(
+                source.id,
+                StatusCode::TOO_MANY_REQUESTS,
+                Some(seconds),
+                self.sessions.is_configured(source.id),
+            ),
+            &body,
+        );
+        if error.code == BooruErrorCode::RateLimited {
+            self.defer_source(source.id, seconds);
+        }
+        error
+    }
+
     pub fn new(
         mut config: BooruEngineConfig,
         sources: &[SourceDefinition],
@@ -120,6 +152,7 @@ impl NetworkRuntime {
             })
             .collect();
         Ok(Self {
+            zerochan_user_agent: Arc::new(Mutex::new(None)),
             route_cache: Arc::new(RouteCache::with_provider(
                 &config.app_support_directory,
                 sources,
@@ -143,6 +176,7 @@ impl NetworkRuntime {
             limiters: self.limiters.clone(),
             cooldowns: self.cooldowns.clone(),
             route_cache: self.route_cache.clone(),
+            zerochan_user_agent: self.zerochan_user_agent.clone(),
         }
     }
 
@@ -276,15 +310,14 @@ impl NetworkRuntime {
                         }
                         let retry_after = retry_after_seconds(&response_headers);
                         if status.as_u16() == 429 {
-                            self.defer_source(source.id, retry_after.unwrap_or(60));
-                            return Err(classify_status(
-                                source.id,
-                                status,
-                                Some(retry_after.unwrap_or(60)),
-                                self.sessions.is_configured(source.id),
-                            ));
+                            return Err(self
+                                .too_many_requests(source, response, retry_after)
+                                .await);
                         }
-                        if matches!(status.as_u16(), 502 | 503) && attempt < MAX_ATTEMPTS {
+                        if matches!(status.as_u16(), 502 | 503)
+                            && attempt < MAX_ATTEMPTS
+                            && retries_unavailable(source)
+                        {
                             tokio::time::sleep(retry_delay(attempt, retry_after)).await;
                             continue;
                         }
@@ -306,11 +339,15 @@ impl NetworkRuntime {
                             .with_http_status(u32::from(status.as_u16())));
                         }
                         if !status.is_success() {
-                            return Err(classify_status(
-                                source.id,
-                                status,
-                                retry_after,
-                                self.sessions.is_configured(source.id),
+                            return Err(refine_status(
+                                source,
+                                classify_status(
+                                    source.id,
+                                    status,
+                                    retry_after,
+                                    self.sessions.is_configured(source.id),
+                                ),
+                                &body,
                             ));
                         }
                         if spec.response_kind == ResponseKind::Media
@@ -394,6 +431,11 @@ impl NetworkRuntime {
                 &spec.headers,
                 spec.allow_protected_headers,
             )?;
+            // Files are stored, resumed and measured by the bytes the source
+            // holds; only listings gain from compression.
+            headers
+                .entry(ACCEPT_ENCODING)
+                .or_insert(HeaderValue::from_static("identity"));
             let mut request_url = authenticated_url.clone();
             let route_mode_active = self.route_mode_active();
             let route_candidates = if route_mode_active {
@@ -456,16 +498,12 @@ impl NetworkRuntime {
                 let status = response.status();
                 let retry_after = retry_after_seconds(response.headers());
                 if status.as_u16() == 429 {
-                    let seconds = retry_after.unwrap_or(60);
-                    self.defer_source(source.id, seconds);
-                    return Err(classify_status(
-                        source.id,
-                        status,
-                        Some(seconds),
-                        self.sessions.is_configured(source.id),
-                    ));
+                    return Err(self.too_many_requests(source, response, retry_after).await);
                 }
-                if matches!(status.as_u16(), 502 | 503) && attempt < MAX_ATTEMPTS {
+                if matches!(status.as_u16(), 502 | 503)
+                    && attempt < MAX_ATTEMPTS
+                    && retries_unavailable(source)
+                {
                     tokio::time::sleep(retry_delay(attempt, retry_after)).await;
                     continue;
                 }
@@ -499,6 +537,9 @@ impl NetworkRuntime {
                             "booru.error.invalidRedirect",
                         )
                     })?;
+                    if is_expired_redirect(source, &url) {
+                        return Err(expired_error(source.id));
+                    }
                     validate_url(source, &url)?;
                     strip_redirect_sensitive_headers(&mut spec);
                     continue 'request;
@@ -517,11 +558,15 @@ impl NetworkRuntime {
                         )
                         .with_http_status(u32::from(status.as_u16())));
                     }
-                    return Err(classify_status(
-                        source.id,
-                        status,
-                        retry_after,
-                        self.sessions.is_configured(source.id),
+                    return Err(refine_status(
+                        source,
+                        classify_status(
+                            source.id,
+                            status,
+                            retry_after,
+                            self.sessions.is_configured(source.id),
+                        ),
+                        &body,
                     ));
                 }
                 let content_type = response
@@ -609,6 +654,28 @@ impl NetworkRuntime {
         Ok(())
     }
 
+    /// The Zerochan User-Agent, made once per runtime. A failure to keep the
+    /// installation identifier fails this source's request and is retried by
+    /// the next one.
+    fn zerochan_user_agent(&self) -> BooruResult<String> {
+        let mut agent = self
+            .zerochan_user_agent
+            .lock()
+            .map_err(|_| internal_error("zerochan"))?;
+        if let Some(agent) = agent.as_ref() {
+            return Ok(agent.clone());
+        }
+        let id =
+            zerochan::installation_id(std::path::Path::new(&self.config.app_support_directory))
+                .map_err(|error| {
+                    internal_error("zerochan")
+                        .with_details(format!("stage=installation-id\n{error}"))
+                })?;
+        let value = zerochan::user_agent(&self.config.user_agent, &id);
+        *agent = Some(value.clone());
+        Ok(value)
+    }
+
     fn request_headers(
         &self,
         source: &SourceDefinition,
@@ -617,11 +684,15 @@ impl NetworkRuntime {
         allow_protected_headers: bool,
     ) -> BooruResult<HeaderMap> {
         let mut headers = HeaderMap::new();
+        let zerochan_agent = match source.family {
+            ProtocolFamily::Zerochan => Some(self.zerochan_user_agent()?),
+            _ => None,
+        };
         headers.insert(
             USER_AGENT,
             HeaderValue::from_str(match source.family {
                 ProtocolFamily::AnimePictures => BROWSER_USER_AGENT,
-                _ => &self.config.user_agent,
+                _ => zerochan_agent.as_deref().unwrap_or(&self.config.user_agent),
             })
             .map_err(|_| BooruError::invalid_request(Some(source.id)))?,
         );
@@ -832,6 +903,7 @@ fn classify_status(
             }
         }
         403 => BooruErrorCode::PermissionDenied,
+        408 => BooruErrorCode::Timeout,
         429 => BooruErrorCode::RateLimited,
         500..=599 => BooruErrorCode::SourceUnavailable,
         _ => BooruErrorCode::InvalidResponse,
@@ -840,6 +912,7 @@ fn classify_status(
         BooruErrorCode::AuthenticationRejected => "booru.error.authenticationRejected",
         BooruErrorCode::AuthenticationRequired => "booru.error.authenticationRequired",
         BooruErrorCode::PermissionDenied => "booru.error.permissionDenied",
+        BooruErrorCode::Timeout => "booru.error.timeout",
         BooruErrorCode::RateLimited => "booru.error.rateLimited",
         BooruErrorCode::SourceUnavailable => "booru.error.sourceUnavailable",
         _ => "booru.error.invalidResponse",
@@ -847,6 +920,21 @@ fn classify_status(
     BooruError::new(code, Some(source_id), key)
         .with_http_status(u32::from(status.as_u16()))
         .with_retry_after(retry_after)
+}
+
+/// Zerochan answers a client it refuses with HTTP 503; asking again at once
+/// would only repeat the refused request.
+fn retries_unavailable(source: &SourceDefinition) -> bool {
+    source.family != ProtocolFamily::Zerochan
+}
+
+/// Lets a source give a failed response the meaning its body states.
+fn refine_status(source: &SourceDefinition, error: BooruError, body: &[u8]) -> BooruError {
+    match source.family {
+        ProtocolFamily::Zerochan => zerochan::refine_error(error, body),
+        ProtocolFamily::Sankaku => sankaku::refine_error(error, body),
+        _ => error,
+    }
 }
 
 fn internal_error(source_id: &str) -> BooruError {
@@ -1210,6 +1298,149 @@ mod tests {
             .unwrap();
         assert_eq!(anime_headers.get(USER_AGENT).unwrap(), BROWSER_USER_AGENT);
         assert_eq!(anime_headers.get(COOKIE).unwrap(), "sitelang=en");
+    }
+
+    #[test]
+    fn zerochan_alone_receives_the_installation_identifier() {
+        let sources = builtin_sources();
+        let directory = tempfile::tempdir().unwrap();
+        let runtime = |agent: &str| {
+            NetworkRuntime::new(
+                BooruEngineConfig {
+                    app_support_directory: directory.path().to_string_lossy().to_string(),
+                    proxy_url: None,
+                    fallback_mode: NetworkFallbackMode::Off,
+                    dns_provider: crate::api::booru_models::RouteProvider::UncensoredDns,
+                    user_agent: agent.to_owned(),
+                },
+                &sources,
+                Arc::new(SessionStore::default()),
+            )
+            .unwrap()
+        };
+        let zerochan = sources
+            .iter()
+            .find(|source| source.id == "zerochan")
+            .unwrap();
+        let agent = |runtime: &NetworkRuntime, url: &str| {
+            runtime
+                .prepared_headers(zerochan, &Url::parse(url).unwrap())
+                .unwrap()
+                .into_iter()
+                .find(|header| header.name == "user-agent")
+                .unwrap()
+                .value
+        };
+        let first = runtime("BooruFlow/0.14.0");
+        let api = agent(&first, "https://www.zerochan.net/Scenery?xml");
+        let id = api
+            .strip_prefix("BooruFlow/0.14.0 (anonymous installation ")
+            .and_then(|rest| rest.split(';').next())
+            .unwrap()
+            .to_owned();
+        assert_eq!(id.len(), 32);
+        assert_eq!(
+            agent(&first, "https://static.zerochan.net/a.full.1.jpg"),
+            api
+        );
+        // A later engine, such as one of an upgraded app, keeps the identifier.
+        let upgraded = runtime("BooruFlow/0.15.0");
+        assert!(agent(&upgraded, "https://s1.zerochan.net/600/1/2/3.jpg").contains(&id));
+        // Other sites and other sources never see it.
+        assert!(upgraded
+            .prepared_headers(zerochan, &Url::parse("https://example.com/").unwrap())
+            .is_err());
+        for source in sources.iter().filter(|source| source.id != "zerochan") {
+            let url = Url::parse(source.api_base).unwrap();
+            let headers = upgraded.request_headers(source, &url, &[], false).unwrap();
+            assert!(!headers
+                .get(USER_AGENT)
+                .unwrap()
+                .to_str()
+                .unwrap()
+                .contains(&id));
+        }
+    }
+
+    #[test]
+    fn an_unstored_identifier_fails_only_zerochan_until_it_can_be_stored() {
+        let sources = builtin_sources();
+        let parent = tempfile::tempdir().unwrap();
+        let support = parent.path().join("support");
+        std::fs::write(&support, "").unwrap();
+        let runtime = NetworkRuntime::new(
+            BooruEngineConfig {
+                app_support_directory: support.to_string_lossy().to_string(),
+                proxy_url: None,
+                fallback_mode: NetworkFallbackMode::Off,
+                dns_provider: crate::api::booru_models::RouteProvider::UncensoredDns,
+                user_agent: "BooruFlow/0.14.0".to_owned(),
+            },
+            &sources,
+            Arc::new(SessionStore::default()),
+        )
+        .unwrap();
+        let zerochan = sources
+            .iter()
+            .find(|source| source.id == "zerochan")
+            .unwrap();
+        let url = Url::parse("https://www.zerochan.net/Scenery?xml").unwrap();
+        let error = runtime
+            .request_headers(zerochan, &url, &[], false)
+            .unwrap_err();
+        assert_eq!(error.code, BooruErrorCode::Internal);
+        assert_eq!(error.source_id.as_deref(), Some("zerochan"));
+        for source in sources.iter().filter(|source| source.id != "zerochan") {
+            let url = Url::parse(source.api_base).unwrap();
+            let headers = runtime.request_headers(source, &url, &[], false).unwrap();
+            assert!(!headers
+                .get(USER_AGENT)
+                .unwrap()
+                .to_str()
+                .unwrap()
+                .contains("installation"));
+        }
+        // Nothing was handed out, so the identifier made once storage works
+        // is the only one this installation ever sends.
+        std::fs::remove_file(&support).unwrap();
+        let headers = runtime.request_headers(zerochan, &url, &[], false).unwrap();
+        let id = std::fs::read_to_string(support.join("zerochan-installation-id")).unwrap();
+        assert!(headers
+            .get(USER_AGENT)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .contains(&id));
+    }
+
+    #[test]
+    fn a_query_the_source_gave_up_on_is_a_timeout() {
+        let error = classify_status("sankaku", StatusCode::REQUEST_TIMEOUT, None, false);
+        assert_eq!(error.code, BooruErrorCode::Timeout);
+        assert_eq!(error.user_message_key, "booru.error.timeout");
+    }
+
+    #[test]
+    fn zerochan_refusals_are_not_retried() {
+        let zerochan = builtin_sources()
+            .into_iter()
+            .find(|source| source.id == "zerochan")
+            .unwrap();
+        assert!(!retries_unavailable(&zerochan));
+        assert!(retries_unavailable(&builtin_sources()[0]));
+        let refused = refine_status(
+            &zerochan,
+            classify_status("zerochan", StatusCode::SERVICE_UNAVAILABLE, None, false),
+            b"Crawlers are not permitted on this site.",
+        );
+        assert_eq!(refused.code, BooruErrorCode::PermissionDenied);
+        assert_eq!(refused.user_message_key, zerochan::ANONYMOUS_ACCESS_REFUSED);
+        let other = refine_status(
+            &builtin_sources()[0],
+            classify_status("yande", StatusCode::SERVICE_UNAVAILABLE, None, false),
+            b"Crawlers are not permitted on this site.",
+        );
+        assert_eq!(other.code, BooruErrorCode::SourceUnavailable);
     }
 
     #[test]

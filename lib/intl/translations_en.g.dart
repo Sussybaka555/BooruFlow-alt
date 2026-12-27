@@ -92,8 +92,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
   );
   late final Translations$navigation$en navigation =
       Translations$navigation$en.internal(_root);
-  late final Translations$favorites$en favorites =
-      Translations$favorites$en.internal(_root);
   late final Translations$settingsV2$en settingsV2 =
       Translations$settingsV2$en.internal(_root);
   late final Translations$settingsDetails$en settingsDetails =
@@ -103,6 +101,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
   late final Translations$ugoira$en ugoira = Translations$ugoira$en.internal(
     _root,
   );
+  late final Translations$favorites$en favorites =
+      Translations$favorites$en.internal(_root);
 }
 
 // Path: generic
@@ -187,6 +187,17 @@ class Translations$booruError$en {
   /// en: 'The source denied access to this resource.'
   String get permissionDenied => 'The source denied access to this resource.';
 
+  /// en: 'The source refused access without an account. Try again later.'
+  String get anonymousAccessRefused =>
+      'The source refused access without an account. Try again later.';
+
+  /// en: 'This source limits how many tags one search can use. Remove some and try again.'
+  String get tagLimitReached =>
+      'This source limits how many tags one search can use. Remove some and try again.';
+
+  /// en: 'Only members of this source can view this post.'
+  String get membersOnly => 'Only members of this source can view this post.';
+
   /// en: 'The source is limiting requests. Access will resume shortly.'
   String get rateLimited =>
       'The source is limiting requests. Access will resume shortly.';
@@ -252,6 +263,69 @@ class Translations$update$en {
 
   /// en: 'No new version found.'
   String get noNewVersionFound => 'No new version found.';
+
+  /// en: 'Downloading version $version'
+  String downloading({required Object version}) =>
+      'Downloading version ${version}';
+
+  /// en: 'Connection lost, reconnecting'
+  String get reconnecting => 'Connection lost, reconnecting';
+
+  /// en: 'Version $version is ready to install'
+  String ready({required Object version}) =>
+      'Version ${version} is ready to install';
+
+  /// en: 'Restart to update'
+  String get restart => 'Restart to update';
+
+  /// en: 'Restarting to update'
+  String get restarting => 'Restarting to update';
+
+  /// en: 'The update could not be downloaded.'
+  String get downloadFailed => 'The update could not be downloaded.';
+
+  /// en: 'The update could not be installed.'
+  String get installFailed => 'The update could not be installed.';
+
+  /// en: 'The update could not be verified and was refused.'
+  String get untrusted => 'The update could not be verified and was refused.';
+
+  /// en: 'Install'
+  String get install => 'Install';
+
+  /// en: 'Confirm the installation in the system dialog.'
+  String get confirmInstall => 'Confirm the installation in the system dialog.';
+
+  /// en: 'Allow BooruFlow to install apps in the system settings, then choose Install again.'
+  String get allowInstalls =>
+      'Allow BooruFlow to install apps in the system settings, then choose Install again.';
+
+  /// en: 'Restart with unfinished downloads?'
+  String get restartWithDownloadsTitle => 'Restart with unfinished downloads?';
+
+  /// en: 'Unfinished downloads: $count. Restarting interrupts them; you can retry any that stopped on the Downloads page.'
+  String restartWithDownloadsMessage({required Object count}) =>
+      'Unfinished downloads: ${count}. Restarting interrupts them; you can retry any that stopped on the Downloads page.';
+
+  /// en: 'Restart anyway'
+  String get restartAnyway => 'Restart anyway';
+
+  /// en: 'Install with unfinished downloads?'
+  String get installWithDownloadsTitle => 'Install with unfinished downloads?';
+
+  /// en: 'Unfinished downloads: $count. Installing closes the app and interrupts them; you can retry any that stopped on the Downloads page.'
+  String installWithDownloadsMessage({required Object count}) =>
+      'Unfinished downloads: ${count}. Installing closes the app and interrupts them; you can retry any that stopped on the Downloads page.';
+
+  /// en: 'Install anyway'
+  String get installAnyway => 'Install anyway';
+
+  /// en: 'Get the self-updating version'
+  String get getInstaller => 'Get the self-updating version';
+
+  /// en: 'Install it to update inside the app. Your accounts, settings and downloads are kept.'
+  String get getInstallerHint =>
+      'Install it to update inside the app. Your accounts, settings and downloads are kept.';
 }
 
 // Path: postList
@@ -760,6 +834,18 @@ class Translations$settings$en {
 
   /// en: 'Segments per task'
   String get maxSegmentsPerTask => 'Segments per task';
+
+  /// en: 'File names'
+  String get fileNames => 'File names';
+
+  /// en: 'Post ID'
+  String get fileNamePostId => 'Post ID';
+
+  /// en: 'Original name'
+  String get fileNameOriginal => 'Original name';
+
+  /// en: 'Some sites put tags in original names.'
+  String get fileNameHelp => 'Some sites put tags in original names.';
 
   /// en: 'Platform default'
   String get platformDefault => 'Platform default';
@@ -1730,33 +1816,6 @@ class Translations$navigation$en {
   String get settingsEmpty => 'Make BooruFlow yours';
 }
 
-// Path: favorites
-class Translations$favorites$en {
-  Translations$favorites$en.internal(this._root);
-
-  final Translations _root; // ignore: unused_field
-
-  // Translations
-
-  /// en: 'All sources'
-  String get allSources => 'All sources';
-
-  /// en: 'Loading favorites'
-  String get loading => 'Loading favorites';
-
-  /// en: 'Could not load favorites'
-  String get loadFailed => 'Could not load favorites';
-
-  /// en: 'No favorites yet'
-  String get empty => 'No favorites yet';
-
-  /// en: 'Add to favorites'
-  String get addToFavorites => 'Add to favorites';
-
-  /// en: 'Remove from favorites'
-  String get removeFromFavorites => 'Remove from favorites';
-}
-
 // Path: settingsV2
 class Translations$settingsV2$en {
   Translations$settingsV2$en.internal(this._root);
@@ -2045,6 +2104,39 @@ class Translations$ugoira$en {
   /// en: 'The encoded animation exceeds the size limit.'
   String get ugoiraOutputTooLarge =>
       'The encoded animation exceeds the size limit.';
+}
+
+// Path: favorites
+class Translations$favorites$en {
+  Translations$favorites$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Add to favorites'
+  String get add => 'Add to favorites';
+
+  /// en: 'Remove from favorites'
+  String get remove => 'Remove from favorites';
+
+  /// en: 'Added to favorites'
+  String get added => 'Added to favorites';
+
+  /// en: 'Removed from favorites'
+  String get removed => 'Removed from favorites';
+
+  /// en: 'Couldn't save favorites'
+  String get saveFailed => 'Couldn\'t save favorites';
+
+  /// en: 'No favorites yet'
+  String get empty => 'No favorites yet';
+
+  /// en: 'Posts you favorite appear here.'
+  String get emptyMessage => 'Posts you favorite appear here.';
+
+  /// en: 'All sources'
+  String get allSources => 'All sources';
 }
 
 // Path: downloads.messages
@@ -2611,6 +2703,10 @@ class Translations$settings$downloadDirectoryDialog$messages$en {
 
   /// en: 'Directory path is not writable.'
   String get pathNotWritable => 'Directory path is not writable.';
+
+  /// en: 'Downloads would end up in the program folder, where an update or uninstalling removes them. Choose another directory.'
+  String get pathInProgramFolder =>
+      'Downloads would end up in the program folder, where an update or uninstalling removes them. Choose another directory.';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -2650,6 +2746,11 @@ extension on Translations {
             'The source rejected the account credentials.',
           'booruError.permissionDenied' =>
             'The source denied access to this resource.',
+          'booruError.anonymousAccessRefused' =>
+            'The source refused access without an account. Try again later.',
+          'booruError.tagLimitReached' => 'This source limits how many tags one search can use. Remove some and try again.',
+          'booruError.membersOnly' =>
+            'Only members of this source can view this post.',
           'booruError.rateLimited' =>
             'The source is limiting requests. Access will resume shortly.',
           'booruError.challengeRequired' => 'The source requires browser verification. Try opening it in a browser to complete verification, or choose another source.',
@@ -2674,6 +2775,37 @@ extension on Translations {
             required Object version,
           }) => 'Version ${version} is available. Open About to download the update.',
           'update.noNewVersionFound' => 'No new version found.',
+          'update.downloading' => ({
+            required Object version,
+          }) => 'Downloading version ${version}',
+          'update.reconnecting' => 'Connection lost, reconnecting',
+          'update.ready' => ({
+            required Object version,
+          }) => 'Version ${version} is ready to install',
+          'update.restart' => 'Restart to update',
+          'update.restarting' => 'Restarting to update',
+          'update.downloadFailed' => 'The update could not be downloaded.',
+          'update.installFailed' => 'The update could not be installed.',
+          'update.untrusted' =>
+            'The update could not be verified and was refused.',
+          'update.install' => 'Install',
+          'update.confirmInstall' =>
+            'Confirm the installation in the system dialog.',
+          'update.allowInstalls' => 'Allow BooruFlow to install apps in the system settings, then choose Install again.',
+          'update.restartWithDownloadsTitle' =>
+            'Restart with unfinished downloads?',
+          'update.restartWithDownloadsMessage' => ({
+            required Object count,
+          }) => 'Unfinished downloads: ${count}. Restarting interrupts them; you can retry any that stopped on the Downloads page.',
+          'update.restartAnyway' => 'Restart anyway',
+          'update.installWithDownloadsTitle' =>
+            'Install with unfinished downloads?',
+          'update.installWithDownloadsMessage' => ({
+            required Object count,
+          }) => 'Unfinished downloads: ${count}. Installing closes the app and interrupts them; you can retry any that stopped on the Downloads page.',
+          'update.installAnyway' => 'Install anyway',
+          'update.getInstaller' => 'Get the self-updating version',
+          'update.getInstallerHint' => 'Install it to update inside the app. Your accounts, settings and downloads are kept.',
           'postList.short' => 'Home',
           'postList.title' => 'Home',
           'postList.titleWithTags' => ({
@@ -2894,6 +3026,10 @@ extension on Translations {
           'settings.thumbnailLarge' => 'Large',
           'settings.maxConcurrentDownloads' => 'Concurrent downloads',
           'settings.maxSegmentsPerTask' => 'Segments per task',
+          'settings.fileNames' => 'File names',
+          'settings.fileNamePostId' => 'Post ID',
+          'settings.fileNameOriginal' => 'Original name',
+          'settings.fileNameHelp' => 'Some sites put tags in original names.',
           'settings.platformDefault' => 'Platform default',
           'settings.system' => 'System',
           'settings.light' => 'Light',
@@ -3039,6 +3175,7 @@ extension on Translations {
             'Directory path must be absolute.',
           'settings.downloadDirectoryDialog.messages.pathNotWritable' =>
             'Directory path is not writable.',
+          'settings.downloadDirectoryDialog.messages.pathInProgramFolder' => 'Downloads would end up in the program folder, where an update or uninstalling removes them. Choose another directory.',
           'settings.bypassSniDialog.title' => 'Bypass SNI',
           'settings.maxSegmentsPerTaskDialog.title' =>
             'Max segments per download task',
@@ -3294,6 +3431,9 @@ extension on Translations {
             required Object failed,
           }) => 'Batch finished: ${saved} saved, ${failed} failed or cancelled.',
           'batchDownload.done' => 'Done',
+          _ => null,
+        } ??
+        switch (path) {
           'batchDownload.back' => 'Back',
           'batchDownload.first' => 'First N',
           'batchDownload.addedCount' =>
@@ -3330,9 +3470,6 @@ extension on Translations {
           'frost.more' => 'More',
           'frost.expandNavigation' => 'Expand sidebar',
           'frost.collapseNavigation' => 'Collapse sidebar',
-          _ => null,
-        } ??
-        switch (path) {
           'frost.clearText' => 'Clear text',
           'frost.search' => 'Search',
           'frost.noResults' => ({
@@ -3436,12 +3573,6 @@ extension on Translations {
           'navigation.searchEmpty' => 'Find posts by tags',
           'navigation.downloadsEmpty' => 'Your downloads appear here',
           'navigation.settingsEmpty' => 'Make BooruFlow yours',
-          'favorites.allSources' => 'All sources',
-          'favorites.loading' => 'Loading favorites',
-          'favorites.loadFailed' => 'Could not load favorites',
-          'favorites.empty' => 'No favorites yet',
-          'favorites.addToFavorites' => 'Add to favorites',
-          'favorites.removeFromFavorites' => 'Remove from favorites',
           'settingsV2.predictiveBack' => 'Predictive back',
           'settingsV2.predictiveBackScope' => 'Previews returns within the app. Returning to the home screen uses the system animation.',
           'settingsV2.background' => 'Background',
@@ -3552,6 +3683,14 @@ extension on Translations {
           'ugoira.ugoiraEncodeFailed' => 'The animation could not be encoded.',
           'ugoira.ugoiraOutputTooLarge' =>
             'The encoded animation exceeds the size limit.',
+          'favorites.add' => 'Add to favorites',
+          'favorites.remove' => 'Remove from favorites',
+          'favorites.added' => 'Added to favorites',
+          'favorites.removed' => 'Removed from favorites',
+          'favorites.saveFailed' => 'Couldn\'t save favorites',
+          'favorites.empty' => 'No favorites yet',
+          'favorites.emptyMessage' => 'Posts you favorite appear here.',
+          'favorites.allSources' => 'All sources',
           _ => null,
         };
   }

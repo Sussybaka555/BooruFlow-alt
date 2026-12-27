@@ -129,8 +129,8 @@ void main() {
       final shell = tester.widget<FrostShell>(find.byType(FrostShell));
       expect(shell.destinations.map((item) => item.label), [
         'Browse',
-        'Favorites',
         'Tags',
+        'Favorites',
         'Settings',
       ]);
       expect(entry, findsOneWidget);
@@ -210,7 +210,7 @@ void main() {
         'done',
       );
       final shell = tester.widget<FrostShell>(find.byType(FrostShell));
-      expect(shell.selectedIndex, 2, reason: 'Tags opened it and stays lit');
+      expect(shell.selectedIndex, 1, reason: 'Tags opened it and stays lit');
       expect(shell.canGoBack, isTrue);
       AppRouter.popRightNavigator();
       await tester.pumpAndSettle();

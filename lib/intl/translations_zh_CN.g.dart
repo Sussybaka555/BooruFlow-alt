@@ -110,9 +110,6 @@ class TranslationsZhCn extends Translations
   late final Translations$navigation$zh_CN navigation =
       Translations$navigation$zh_CN.internal(_root);
   @override
-  late final Translations$favorites$zh_CN favorites =
-      Translations$favorites$zh_CN.internal(_root);
-  @override
   late final Translations$settingsV2$zh_CN settingsV2 =
       Translations$settingsV2$zh_CN.internal(_root);
   @override
@@ -124,6 +121,9 @@ class TranslationsZhCn extends Translations
   @override
   late final Translations$ugoira$zh_CN ugoira =
       Translations$ugoira$zh_CN.internal(_root);
+  @override
+  late final Translations$favorites$zh_CN favorites =
+      Translations$favorites$zh_CN.internal(_root);
 }
 
 // Path: generic
@@ -187,6 +187,12 @@ class Translations$booruError$zh_CN extends Translations$booruError$en {
   @override
   String get permissionDenied => '图源拒绝访问此资源。';
   @override
+  String get anonymousAccessRefused => '图源拒绝了未登录的访问，请稍后重试。';
+  @override
+  String get tagLimitReached => '标签数量超过图源的搜索上限，请减少后重试。';
+  @override
+  String get membersOnly => '此作品仅图源会员可见。';
+  @override
   String get rateLimited => '图源暂时限制了请求，稍后会自动恢复。';
   @override
   String get challengeRequired => '图源要求浏览器验证。可尝试在浏览器中打开图源完成验证，或选择其他图源。';
@@ -231,6 +237,46 @@ class Translations$update$zh_CN extends Translations$update$en {
       '发现新版本: ${version}。请转到“关于”页面并点击“下载更新”。';
   @override
   String get noNewVersionFound => '没有新版本。';
+  @override
+  String downloading({required Object version}) => '正在下载 ${version}';
+  @override
+  String get reconnecting => '连接中断，正在重新连接';
+  @override
+  String ready({required Object version}) => '${version} 已可安装';
+  @override
+  String get restart => '重启并更新';
+  @override
+  String get restarting => '正在重启以更新';
+  @override
+  String get downloadFailed => '更新下载失败。';
+  @override
+  String get installFailed => '更新安装失败。';
+  @override
+  String get untrusted => '无法验证更新包，已拒绝更新。';
+  @override
+  String get install => '安装';
+  @override
+  String get confirmInstall => '请在系统弹窗中确认安装。';
+  @override
+  String get allowInstalls => '请在系统设置中允许 BooruFlow 安装应用，然后再次点击“安装”。';
+  @override
+  String get restartWithDownloadsTitle => '下载尚未完成，仍要重启？';
+  @override
+  String restartWithDownloadsMessage({required Object count}) =>
+      '未完成的下载：${count} 项。重启会中断它们，停止的任务可在下载页重试。';
+  @override
+  String get restartAnyway => '仍要重启';
+  @override
+  String get installWithDownloadsTitle => '下载尚未完成，仍要安装？';
+  @override
+  String installWithDownloadsMessage({required Object count}) =>
+      '未完成的下载：${count} 项。安装会关闭应用并中断它们，停止的任务可在下载页重试。';
+  @override
+  String get installAnyway => '仍要安装';
+  @override
+  String get getInstaller => '获取可自动更新的版本';
+  @override
+  String get getInstallerHint => '安装后可在应用内更新，账号、设置和下载记录都会保留。';
 }
 
 // Path: postList
@@ -608,6 +654,14 @@ class Translations$settings$zh_CN extends Translations$settings$en {
   String get maxConcurrentDownloads => '同时下载';
   @override
   String get maxSegmentsPerTask => '每个任务的分段数';
+  @override
+  String get fileNames => '文件名';
+  @override
+  String get fileNamePostId => '作品 ID';
+  @override
+  String get fileNameOriginal => '原始文件名';
+  @override
+  String get fileNameHelp => '部分站点的原始文件名包含标签。';
   @override
   String get platformDefault => '平台默认';
   @override
@@ -1291,29 +1345,6 @@ class Translations$navigation$zh_CN extends Translations$navigation$en {
   String get settingsEmpty => '按喜好设置 BooruFlow';
 }
 
-// Path: favorites
-class Translations$favorites$zh_CN extends Translations$favorites$en {
-  Translations$favorites$zh_CN.internal(TranslationsZhCn root)
-    : this._root = root,
-      super.internal(root);
-
-  final TranslationsZhCn _root; // ignore: unused_field
-
-  // Translations
-  @override
-  String get allSources => '所有图源';
-  @override
-  String get loading => '正在加载收藏';
-  @override
-  String get loadFailed => '无法加载收藏';
-  @override
-  String get empty => '还没有收藏';
-  @override
-  String get addToFavorites => '加入收藏';
-  @override
-  String get removeFromFavorites => '取消收藏';
-}
-
 // Path: settingsV2
 class Translations$settingsV2$zh_CN extends Translations$settingsV2$en {
   Translations$settingsV2$zh_CN.internal(TranslationsZhCn root)
@@ -1521,6 +1552,33 @@ class Translations$ugoira$zh_CN extends Translations$ugoira$en {
   String get ugoiraEncodeFailed => '动画编码失败。';
   @override
   String get ugoiraOutputTooLarge => '动画编码结果超过大小限制。';
+}
+
+// Path: favorites
+class Translations$favorites$zh_CN extends Translations$favorites$en {
+  Translations$favorites$zh_CN.internal(TranslationsZhCn root)
+    : this._root = root,
+      super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get add => '收藏';
+  @override
+  String get remove => '取消收藏';
+  @override
+  String get added => '已收藏';
+  @override
+  String get removed => '已取消收藏';
+  @override
+  String get saveFailed => '无法保存收藏';
+  @override
+  String get empty => '还没有收藏';
+  @override
+  String get emptyMessage => '收藏的作品会显示在这里。';
+  @override
+  String get allSources => '全部图源';
 }
 
 // Path: downloads.messages
@@ -1977,6 +2035,8 @@ class Translations$settings$downloadDirectoryDialog$messages$zh_CN
   String get pathNotAbsolute => '路径必须是绝对路径。';
   @override
   String get pathNotWritable => '路径不可写入。';
+  @override
+  String get pathInProgramFolder => '下载的文件会保存到程序文件夹中，更新或卸载时会被删除。请选择其他目录。';
 }
 
 /// The flat map containing all translations for locale <zh-CN>.
@@ -2011,6 +2071,9 @@ extension on TranslationsZhCn {
           'booruError.authenticationRequired' => '请登录当前图源后重试。',
           'booruError.authenticationRejected' => '图源拒绝了账号凭据。',
           'booruError.permissionDenied' => '图源拒绝访问此资源。',
+          'booruError.anonymousAccessRefused' => '图源拒绝了未登录的访问，请稍后重试。',
+          'booruError.tagLimitReached' => '标签数量超过图源的搜索上限，请减少后重试。',
+          'booruError.membersOnly' => '此作品仅图源会员可见。',
           'booruError.rateLimited' => '图源暂时限制了请求，稍后会自动恢复。',
           'booruError.challengeRequired' =>
             '图源要求浏览器验证。可尝试在浏览器中打开图源完成验证，或选择其他图源。',
@@ -2032,6 +2095,31 @@ extension on TranslationsZhCn {
             required Object version,
           }) => '发现新版本: ${version}。请转到“关于”页面并点击“下载更新”。',
           'update.noNewVersionFound' => '没有新版本。',
+          'update.downloading' => ({
+            required Object version,
+          }) => '正在下载 ${version}',
+          'update.reconnecting' => '连接中断，正在重新连接',
+          'update.ready' => ({required Object version}) => '${version} 已可安装',
+          'update.restart' => '重启并更新',
+          'update.restarting' => '正在重启以更新',
+          'update.downloadFailed' => '更新下载失败。',
+          'update.installFailed' => '更新安装失败。',
+          'update.untrusted' => '无法验证更新包，已拒绝更新。',
+          'update.install' => '安装',
+          'update.confirmInstall' => '请在系统弹窗中确认安装。',
+          'update.allowInstalls' => '请在系统设置中允许 BooruFlow 安装应用，然后再次点击“安装”。',
+          'update.restartWithDownloadsTitle' => '下载尚未完成，仍要重启？',
+          'update.restartWithDownloadsMessage' => ({
+            required Object count,
+          }) => '未完成的下载：${count} 项。重启会中断它们，停止的任务可在下载页重试。',
+          'update.restartAnyway' => '仍要重启',
+          'update.installWithDownloadsTitle' => '下载尚未完成，仍要安装？',
+          'update.installWithDownloadsMessage' => ({
+            required Object count,
+          }) => '未完成的下载：${count} 项。安装会关闭应用并中断它们，停止的任务可在下载页重试。',
+          'update.installAnyway' => '仍要安装',
+          'update.getInstaller' => '获取可自动更新的版本',
+          'update.getInstallerHint' => '安装后可在应用内更新，账号、设置和下载记录都会保留。',
           'postList.short' => '首页',
           'postList.title' => '首页',
           'postList.titleWithTags' => ({
@@ -2218,6 +2306,10 @@ extension on TranslationsZhCn {
           'settings.thumbnailLarge' => '大',
           'settings.maxConcurrentDownloads' => '同时下载',
           'settings.maxSegmentsPerTask' => '每个任务的分段数',
+          'settings.fileNames' => '文件名',
+          'settings.fileNamePostId' => '作品 ID',
+          'settings.fileNameOriginal' => '原始文件名',
+          'settings.fileNameHelp' => '部分站点的原始文件名包含标签。',
           'settings.platformDefault' => '平台默认',
           'settings.system' => '跟随系统',
           'settings.light' => '浅色',
@@ -2362,6 +2454,8 @@ extension on TranslationsZhCn {
             '路径必须是绝对路径。',
           'settings.downloadDirectoryDialog.messages.pathNotWritable' =>
             '路径不可写入。',
+          'settings.downloadDirectoryDialog.messages.pathInProgramFolder' =>
+            '下载的文件会保存到程序文件夹中，更新或卸载时会被删除。请选择其他目录。',
           'settings.bypassSniDialog.title' => '绕过 SNI',
           'settings.maxSegmentsPerTaskDialog.title' => '每个下载任务的最大分段数',
           'discovery.mode' => '模式',
@@ -2593,6 +2687,9 @@ extension on TranslationsZhCn {
             required Object failed,
           }) => '批量下载结束：已保存 ${saved} 张，失败或取消 ${failed} 张。',
           'batchDownload.done' => '完成',
+          _ => null,
+        } ??
+        switch (path) {
           'batchDownload.back' => '返回',
           'batchDownload.first' => '前 N 张',
           'batchDownload.addedCount' =>
@@ -2625,9 +2722,6 @@ extension on TranslationsZhCn {
           'frost.more' => '更多',
           'frost.expandNavigation' => '展开侧栏',
           'frost.collapseNavigation' => '收起侧栏',
-          _ => null,
-        } ??
-        switch (path) {
           'frost.clearText' => '清除文字',
           'frost.search' => '搜索',
           'frost.noResults' => ({required Object query}) => '未找到“${query}”的结果',
@@ -2715,12 +2809,6 @@ extension on TranslationsZhCn {
           'navigation.searchEmpty' => '通过标签查找作品',
           'navigation.downloadsEmpty' => '下载任务将显示在这里',
           'navigation.settingsEmpty' => '按喜好设置 BooruFlow',
-          'favorites.allSources' => '所有图源',
-          'favorites.loading' => '正在加载收藏',
-          'favorites.loadFailed' => '无法加载收藏',
-          'favorites.empty' => '还没有收藏',
-          'favorites.addToFavorites' => '加入收藏',
-          'favorites.removeFromFavorites' => '取消收藏',
           'settingsV2.predictiveBack' => '预测性返回',
           'settingsV2.predictiveBackScope' => '预览 App 内的返回动作；返回桌面的动画由系统控制。',
           'settingsV2.background' => '背景材质',
@@ -2814,6 +2902,14 @@ extension on TranslationsZhCn {
           'ugoira.ugoiraFrameTooLarge' => '动画帧超过大小限制。',
           'ugoira.ugoiraEncodeFailed' => '动画编码失败。',
           'ugoira.ugoiraOutputTooLarge' => '动画编码结果超过大小限制。',
+          'favorites.add' => '收藏',
+          'favorites.remove' => '取消收藏',
+          'favorites.added' => '已收藏',
+          'favorites.removed' => '已取消收藏',
+          'favorites.saveFailed' => '无法保存收藏',
+          'favorites.empty' => '还没有收藏',
+          'favorites.emptyMessage' => '收藏的作品会显示在这里。',
+          'favorites.allSources' => '全部图源',
           _ => null,
         };
   }
