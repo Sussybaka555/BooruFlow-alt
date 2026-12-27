@@ -396,7 +396,7 @@ void main() {
     },
   );
   testWidgets(
-    'image-only card exposes its context actions and a hover download control',
+    'image-only card exposes its context actions and a hover favorite control',
     (tester) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -430,21 +430,20 @@ void main() {
         entries.last.enabled,
         false,
       ); // No artist tag: never invent an invalid source query.
-      final download = find.byWidgetPredicate(
-        (widget) =>
-            widget is FrostButton && widget.label == t.postDetail.download,
+      final heart = find.byWidgetPredicate(
+        (widget) => widget is FrostButton && widget.label == t.favorites.add,
       );
-      expect(download, findsNothing);
+      expect(heart, findsNothing);
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
       await mouse.moveTo(tester.getCenter(find.byType(BrowseCard)));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(download, findsOneWidget);
+      expect(heart, findsOneWidget);
       await mouse.moveTo(Offset.zero);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(download, findsNothing);
+      expect(heart, findsNothing);
       await mouse.removePointer();
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());

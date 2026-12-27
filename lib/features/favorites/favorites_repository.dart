@@ -132,10 +132,9 @@ class FavoritesRepository {
     _changed();
   }
 
-  String exportJson() => const JsonEncoder.withIndent('  ').convert({
-    'version': 2,
-    'favorites': all.map(_encode).toList(),
-  });
+  String exportJson() =>
+      const JsonEncoder.withIndent('  ')
+          .convert({'version': 2, 'favorites': all.map(_encode).toList()});
 
   /// Validate the whole backup before writing. Existing favorites always win.
   Future<({int added, int duplicates})> importJson(String text) async {
@@ -228,18 +227,38 @@ class FavoritesRepository {
   /// previous page, so removing a favorite never skips or repeats one.
   Future<PostPage> load(CollectionKey key, String? cursor) async {
     await initialize();
+    final request = key.request as FavoritesCollectionRequest;
+    final terms = tagTerms(request.query);
     final matching = [
       for (final favorite in all)
-        if (key.sourceId.isEmpty || favorite.post.sourceId == key.sourceId)
+        if ((key.sourceId.isEmpty || favorite.post.sourceId == key.sourceId) &&
+            matchesTags(favorite.post.data, terms))
           favorite,
     ];
+    (int, String, String, int) position(Favorite item) => (
+      item.addedAt.millisecondsSinceEpoch,
+      item.post.sourceId,
+      item.post.id,
+      item.post.data.score ?? 0,
+    );
+    int compare((int, String, String, int) a, (int, String, String, int) b) {
+      if (request.sort == FavoriteSort.score && a.$4 != b.$4) {
+        return b.$4.compareTo(a.$4);
+      }
+      final byDate = _compare((a.$1, a.$2, a.$3), (b.$1, b.$2, b.$3));
+      return request.sort == FavoriteSort.oldest ? -byDate : byDate;
+    }
+
+    if (request.sort != FavoriteSort.newest) {
+      matching.sort((a, b) => compare(position(a), position(b)));
+    }
     var start = 0;
     if (cursor != null) {
-      final [time as int, sourceId as String, postId as String] =
+      final [time as int, sourceId as String, postId as String, score as int] =
           jsonDecode(cursor) as List;
-      final last = (time, sourceId, postId);
+      final last = (time, sourceId, postId, score);
       start = matching.indexWhere(
-        (favorite) => _compare(_position(favorite), last) > 0,
+        (favorite) => compare(position(favorite), last) > 0,
       );
       if (start < 0) start = matching.length;
     }
@@ -253,6 +272,7 @@ class FavoritesRepository {
               page.last.addedAt.millisecondsSinceEpoch,
               page.last.post.sourceId,
               page.last.post.id,
+              page.last.post.data.score ?? 0,
             ]),
       exhausted: exhausted,
     );

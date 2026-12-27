@@ -17,6 +17,11 @@ String describeBooruError(Object? error, {bool includeDiagnostics = true}) {
         : t.generic.loadFailed;
   }
 
+  if (booruError.sourceId == 'danbooru' && booruError.httpStatus == 422) {
+    return 'Danbooru rejected this search. Free searches allow two tags, '
+        'and a sort counts as one. Try fewer tags, use the default sort, '
+        'or configure a Danbooru API key for an account with a higher limit.';
+  }
   final animationError = switch (booruError.userMessageKey) {
     'booru.error.ugoiraInvalidArchive' => t.ugoira.ugoiraInvalidArchive,
     'booru.error.ugoiraMetadataMissing' => t.ugoira.ugoiraMetadataMissing,

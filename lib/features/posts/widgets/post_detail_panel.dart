@@ -233,7 +233,8 @@ class PostDetailActions extends ConsumerWidget {
         _download(context, ref, text: downloadText),
         const SizedBox(width: FrostGap.related),
         if (!folded) ...[
-          FavoriteButton(post: post),
+          FavoriteButton(key: ValueKey((post.sourceId, post.id)), post: post),
+          const SizedBox(width: FrostGap.related),
           if (_canOpenOriginal)
             originalText
                 ? FrostButton.tinted(

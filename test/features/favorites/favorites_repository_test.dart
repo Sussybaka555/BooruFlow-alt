@@ -7,13 +7,22 @@ import 'package:booruflow/src/rust/api/booru_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
-Post favoritePost(String sourceId, String postId) => Post(
+Post favoritePost(
+  String sourceId,
+  String postId, {
+  List<String> names = const [],
+  int? score,
+}) => Post(
   BooruPost(
     sourceId: sourceId,
     postId: postId,
     postKey: '$sourceId:$postId',
     rating: ContentRating.general,
-    tags: const [],
+    score: score,
+    tags: [
+      for (final name in names)
+        BooruTag(name: name, category: TagCategory.general),
+    ],
     media: [
       MediaVariant(
         kind: MediaVariantKind.original,
@@ -37,37 +46,84 @@ CollectionKey favoritesKey([String sourceId = '']) => CollectionKey(
 );
 
 void main() {
-  FavoritesRepository memory() => FavoritesRepository(
-    open: () async => MemoryFavoritesStorage(),
+  FavoritesRepository memory() =>
+      FavoritesRepository(open: () async => MemoryFavoritesStorage());
+
+  test('local tags match whole names without case sensitivity', () {
+    final post = favoritePost('danbooru', '1', names: ['LARGE_BREASTS']).data;
+    expect(matchesTags(post, ['large_breasts']), isTrue);
+    expect(matchesTags(post, ['large']), isFalse);
+    expect(matchesTags(post, ['large_breasts', 'sky']), isFalse);
+  });
+
+  test('favorite ordering and normalized tag intersection', () async {
+    final repository = memory();
+    for (final id in [1, 2, 3]) {
+      await repository.add(
+        favoritePost(
+          'a',
+          '$id',
+          names: ['Blue Sky', if (id != 2) 'CLOUD'],
+          score: 4 - id,
+        ),
+        at: DateTime(2025, 1, id),
+      );
+    }
+    Future<List<String>> ids(FavoriteSort sort) async {
+      final key = CollectionKey(
+        sourceId: '',
+        request: FavoritesCollectionRequest(
+          sort: sort,
+          query: ' cloud   BLUE_sky ',
+        ),
+        ratings: const [],
+        revision: 0,
+      );
+      return (await repository.load(
+        key,
+        null,
+      )).items.map((post) => post.postId).toList();
+    }
+
+    expect(await ids(FavoriteSort.newest), ['3', '1']);
+    expect(await ids(FavoriteSort.oldest), ['1', '3']);
+    expect(await ids(FavoriteSort.score), ['1', '3']);
+  });
+
+  test(
+    'JSON round trip preserves timestamps and source-specific IDs',
+    () async {
+      final original = memory();
+      await original.add(favoritePost('a', '1'));
+      await original.add(favoritePost('b', '1'));
+      final backup = original.exportJson();
+      final copy = memory();
+      expect(await copy.importJson(backup), (added: 2, duplicates: 0));
+      expect(await copy.importJson(backup), (added: 0, duplicates: 2));
+      expect(copy.exportJson(), backup);
+    },
   );
 
-  test('JSON round trip preserves timestamps and source-specific IDs', () async {
-    final original = memory();
-    await original.add(favoritePost('a', '1'));
-    await original.add(favoritePost('b', '1'));
-    final backup = original.exportJson();
-    final copy = memory();
-    expect(await copy.importJson(backup), (added: 2, duplicates: 0));
-    expect(await copy.importJson(backup), (added: 0, duplicates: 2));
-    expect(copy.exportJson(), backup);
-  });
-
-  test('v1 imports media and tags once without replacing existing posts', () async {
-    final repository = memory();
-    const row = '{"sourceId":"a","postId":"7","tags":["sky"],'
-        '"previewUrl":"https://example.org/p.jpg","imageMediaType":"png",'
-        '"imageUrl":"https://example.org/o.png","rating":"general",'
-        '"width":42,"height":20}';
-    const backup = '{"version":1,"favorites":[$row,$row]}';
-    expect(await repository.importJson(backup), (added: 1, duplicates: 1));
-    final post = repository.all.single.post;
-    expect(post.data.tags.single.name, 'sky');
-    expect(post.originalMedia.url, 'https://example.org/o.png');
-    expect(post.postKey, 'a:7');
-    await repository.add(favoritePost('a', '7'));
-    expect(await repository.importJson(backup), (added: 0, duplicates: 2));
-    expect(repository.all.single.post.originalMedia.url, contains('invalid'));
-  });
+  test(
+    'v1 imports media and tags once without replacing existing posts',
+    () async {
+      final repository = memory();
+      const row =
+          '{"sourceId":"a","postId":"7","tags":["sky"],'
+          '"previewUrl":"https://example.org/p.jpg","imageMediaType":"png",'
+          '"imageUrl":"https://example.org/o.png","rating":"general",'
+          '"width":42,"height":20}';
+      const backup = '{"version":1,"favorites":[$row,$row]}';
+      expect(await repository.importJson(backup), (added: 1, duplicates: 1));
+      final post = repository.all.single.post;
+      expect(post.data.tags.single.name, 'sky');
+      expect(post.originalMedia.url, 'https://example.org/o.png');
+      expect(post.postKey, 'a:7');
+      await repository.add(favoritePost('a', '7'));
+      expect(await repository.importJson(backup), (added: 0, duplicates: 2));
+      expect(repository.all.single.post.originalMedia.url, contains('invalid'));
+    },
+  );
 
   test('invalid backups do not partially import', () async {
     final repository = memory();

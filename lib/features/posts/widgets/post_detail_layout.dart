@@ -181,13 +181,11 @@ class PostStackedScroll extends StatelessWidget {
 
 /// The stacked post detail: one vertical scroll whose first part is the stage
 /// area, a row of stages that pages sideways with the finger, then the
-/// information of the post the pages last settled on.
+/// information of the nearest post.
 ///
 /// The stage area is as high as the stage in front of it; while pages move it
 /// is the blend of the two stages either side of the fractional page, so the
-/// information below follows the image continuously. [onSettled] hears the
-/// page the row comes to rest on; the information and everything else that
-/// belongs to a post changes then, not midway.
+/// information below follows the image continuously.
 class PostStackedLayout extends StatefulWidget {
   const PostStackedLayout({
     required this.pages,
@@ -198,7 +196,7 @@ class PostStackedLayout extends StatefulWidget {
     required this.informationIdentity,
     this.ratios,
     this.menu = const [],
-    this.onSettled,
+    this.onPageChanged,
     super.key,
   });
   final PageController pages;
@@ -215,7 +213,7 @@ class PostStackedLayout extends StatefulWidget {
   /// What the information is of; a new one cross-fades in.
   final Object informationIdentity;
   final List<FrostMenuEntry> menu;
-  final ValueChanged<int>? onSettled;
+  final ValueChanged<int>? onPageChanged;
 
   @override
   State<PostStackedLayout> createState() => _PostStackedLayoutState();
@@ -277,34 +275,19 @@ class _PostStackedLayoutState extends State<PostStackedLayout> {
   bool _isPastStage() =>
       _scroll.hasClients && _scroll.offset >= _stageHeight() - _header;
 
-  bool _pageScrolled(ScrollNotification notification) {
-    if (notification is ScrollEndNotification &&
-        notification.depth == 0 &&
-        notification.metrics.axis == Axis.horizontal &&
-        notification.metrics is PageMetrics) {
-      final page = (notification.metrics as PageMetrics).page;
-      if (page != null && (page - page.round()).abs() < .001) {
-        widget.onSettled?.call(page.round());
-      }
-    }
-    return false;
-  }
-
   @override
   Widget build(BuildContext context) {
     _header =
         MediaQuery.paddingOf(context).top + FrostPageHeader.verticalHeight;
-    final pages = NotificationListener<ScrollNotification>(
-      onNotification: _pageScrolled,
-      child: PageView.builder(
-        key: const ValueKey('post-detail-pages'),
-        controller: widget.pages,
-        // The pages beside the one shown are built ahead, so a neighbour's
-        // image is already on its way when it slides into view.
-        allowImplicitScrolling: true,
-        itemCount: widget.itemCount,
-        itemBuilder: widget.stageBuilder,
-      ),
+    final pages = PageView.builder(
+      onPageChanged: widget.onPageChanged,
+      key: const ValueKey('post-detail-pages'),
+      controller: widget.pages,
+      // The pages beside the one shown are built ahead, so a neighbour's
+      // image is already on its way when it slides into view.
+      allowImplicitScrolling: true,
+      itemCount: widget.itemCount,
+      itemBuilder: widget.stageBuilder,
     );
     return LayoutBuilder(
       builder: (context, box) {

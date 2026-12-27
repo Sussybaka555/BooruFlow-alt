@@ -134,10 +134,21 @@ class _ResultsPageState extends ConsumerState<ResultsPage>
           onSelected: () => _selectSource(item.sourceId),
         ),
     ];
+    final local = searchSplit(service, sourceId, widget.tags, _sort).local;
     return PostWaterfall(
       collection: (key: collectionKey, loader: null),
-      filterBar: FilterConditions(
-        sort: _sortChoice.isOffered ? _sortChoice : null,
+      filterBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FilterConditions(sort: _sortChoice.isOffered ? _sortChoice : null),
+          if (local.isNotEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: FrostGap.related),
+              child: FrostText(
+                'Filtering extra tags locally · Fewer results per page',
+              ),
+            ),
+        ],
       ),
       header: (context, collection) => FrostPageHeader(
         middle: inlineSearch

@@ -17,7 +17,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frost_ui/frost_ui.dart';
 
-/// Image and corner badges only; the one hover action is download.
+/// Image and corner badges only; the corner heart toggles a local favorite.
 class BrowseCard extends ConsumerStatefulWidget {
   const BrowseCard({
     required this.post,
@@ -127,12 +127,43 @@ class _BrowseCardState extends ConsumerState<BrowseCard> {
         (blocks) => blocks[BooruDownloads.identityOf(post)],
       ),
     );
-    final downloadButton = FrostButton.iconOnMedia(
-      label: labels.postDetail.download,
-      icon: appIcons.download,
+    final favorite = watchFavorite(ref, post);
+    final heart = FrostButton.iconOnMedia(
+      key: ValueKey((post.sourceId, post.id)),
+      label: favorite ? labels.favorites.remove : labels.favorites.add,
+      icon: favorite ? favoritedIcon : favoriteIcon,
+      shape: FrostButtonShape.pill,
       size: FrostControlSize.compact,
-      onPressed: _download,
+      onPressed: () => toggleFavorite(ref, post, announce: false),
     );
+    // Tint white ink pink while preserving the dark media scrim.
+    final toggle = favorite
+        ? ColorFiltered(
+            colorFilter: const ColorFilter.matrix([
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              .32,
+              0,
+              0,
+              0,
+              0,
+              0,
+              .55,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+            ]),
+            child: heart,
+          )
+        : heart;
     return FrostMediaCard(
       aspectRatio: post.width > 0 && post.height > 0
           ? (post.width / post.height).clamp(.6, 1.6)
@@ -170,26 +201,21 @@ class _BrowseCardState extends ConsumerState<BrowseCard> {
                   ? FrostBadgeStyle.solid
                   : FrostBadgeStyle.tinted,
             ),
-      // A saved post keeps a mark that is not an action, and one being
-      // downloaded offers nothing; otherwise the action waits for hover where
-      // hover is available and is always shown elsewhere.
-      topEnd: switch (block) {
-        DownloadBlock.saved => FrostBadge(
-          label: labels.downloads.downloaded,
-          icon: appIcons.check,
-          tone: FrostBadgeTone.onMedia,
-        ),
-        DownloadBlock.inProgress => null,
-        null =>
-          hover
-              ? Builder(
-                  builder: (context) => FrostPresence(
-                    visible: FrostClickSurface.hoveredOf(context),
-                    child: downloadButton,
-                  ),
-                )
-              : downloadButton,
-      },
+      topEnd: hover && !favorite
+          ? Builder(
+              builder: (context) => FrostPresence(
+                visible: FrostClickSurface.hoveredOf(context),
+                child: toggle,
+              ),
+            )
+          : toggle,
+      bottomStart: block == DownloadBlock.saved
+          ? FrostBadge(
+              label: labels.downloads.downloaded,
+              icon: appIcons.check,
+              tone: FrostBadgeTone.onMedia,
+            )
+          : null,
       bottomEnd: resolution == null
           ? null
           : FrostBadge(label: resolution, tone: FrostBadgeTone.onMedia),
@@ -202,7 +228,7 @@ class _BrowseCardState extends ConsumerState<BrowseCard> {
               post: post,
               download: _download,
               downloadEnabled: block == null,
-              favorite: favoriteMenuAction(ref, post),
+              favorite: favoriteMenuAction(ref, post, announce: false),
             ),
             if (widget.onRefresh case final refresh?) ...[
               const FrostMenuDivider(),

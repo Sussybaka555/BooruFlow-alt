@@ -13,19 +13,25 @@ const favoritedIcon = FrostIconData.glyph(BooruFlowIcons.heartFilled);
 /// Whether [post] is a favorite; the widget that asks rebuilds only when that
 /// changes.
 bool watchFavorite(WidgetRef ref, Post post) => ref.watch(
-  favoritesProvider.select((list) => list.contains(favoriteKeyOf(post))),
+  favoritesProvider.select((list) => list.selected(favoriteKeyOf(post))),
 );
 
-void toggleFavorite(WidgetRef ref, Post post) =>
-    ref.read(favoritesProvider.notifier).toggle(post).ignore();
+void toggleFavorite(WidgetRef ref, Post post, {bool announce = true}) => ref
+    .read(favoritesProvider.notifier)
+    .toggle(post, announce: announce)
+    .ignore();
 
 /// Add to or remove from favorites, for a post's menus.
-FrostMenuAction favoriteMenuAction(WidgetRef ref, Post post) {
+FrostMenuAction favoriteMenuAction(
+  WidgetRef ref,
+  Post post, {
+  bool announce = true,
+}) {
   final favorite = watchFavorite(ref, post);
   return FrostMenuAction(
     favorite ? t.favorites.remove : t.favorites.add,
     leading: FrostGlyph.icon(favorite ? favoritedIcon : favoriteIcon),
-    onSelected: () => toggleFavorite(ref, post),
+    onSelected: () => toggleFavorite(ref, post, announce: announce),
   );
 }
 

@@ -4,6 +4,7 @@ import 'package:booruflow/features/booru/booru_error_presentation.dart';
 import 'package:booruflow/features/booru/booru_logic.dart';
 import 'package:booruflow/features/booru/services/booru_service.dart';
 import 'package:booruflow/features/posts/models/post.dart';
+import 'package:booruflow/src/rust/api/booru_auth.dart';
 import 'package:booruflow/src/rust/api/booru_models.dart';
 import 'package:frost_data/frost_data.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -51,12 +52,84 @@ final class TagSearchCollectionRequest extends PostCollectionRequest {
   List<Object?> get identity => ['search', sort.name, ...tags];
 }
 
+String normalizedTag(String name) =>
+    name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '_');
+
+Set<String> tagTerms(String query) => query
+    .split(RegExp(r'\s+'))
+    .where((tag) => tag.isNotEmpty)
+    .map(normalizedTag)
+    .toSet();
+
+bool matchesTags(BooruPost post, Iterable<String> terms) {
+  if (terms.isEmpty) return true;
+  final names = post.tags.map((tag) => normalizedTag(tag.name)).toSet();
+  return terms.every(
+    (term) => term.startsWith('-')
+        ? !names.contains(term.substring(1))
+        : names.contains(term),
+  );
+}
+
+typedef SearchSplit = ({String query, List<String> local});
+
+/// Rust appends one order term unless the user supplied it explicitly.
+SearchSplit splitSearch(
+  String sourceId,
+  String query,
+  SortOrder sort, {
+  required bool Function() anonymous,
+}) {
+  final unchanged = (query: query, local: const <String>[]);
+  if (sourceId != 'danbooru') return unchanged;
+  final terms = tagTerms(query);
+  final implicitOrder =
+      sort != SortOrder.latest &&
+      !terms.any((term) => term.startsWith('order:'));
+  final limit = implicitOrder ? 1 : 2;
+  if (terms.length <= limit || !anonymous()) return unchanged;
+  // Operators require server evaluation. Never treat them as literal tags.
+  final remote = terms
+      .where(
+        (term) =>
+            term.contains(':') || term.contains('*') || term.startsWith('~'),
+      )
+      .toList();
+  if (remote.length > limit) return unchanged;
+  final local = <String>[];
+  for (final term in terms) {
+    if (remote.contains(term)) continue;
+    (remote.length < limit ? remote : local).add(term);
+  }
+  return (query: remote.join(' '), local: local);
+}
+
+SearchSplit searchSplit(
+  BooruService service,
+  String sourceId,
+  List<String> tags,
+  SortOrder sort,
+) => splitSearch(
+  sourceId,
+  tags.join(' '),
+  sort,
+  anonymous: () =>
+      service.authState(sourceId).status == AuthStatus.notConfigured,
+);
+
+enum FavoriteSort { newest, oldest, score }
+
 /// The favorites saved on this device. They load from FavoritesRepository,
 /// never from a source; an empty [CollectionKey.sourceId] lists every source.
 final class FavoritesCollectionRequest extends PostCollectionRequest {
-  const FavoritesCollectionRequest();
+  const FavoritesCollectionRequest({
+    this.sort = FavoriteSort.newest,
+    this.query = '',
+  });
+  final FavoriteSort sort;
+  final String query;
   @override
-  List<Object?> get identity => const ['favorites'];
+  List<Object?> get identity => ['favorites', sort.name, query];
 }
 
 final class CollectionKey {
@@ -85,8 +158,10 @@ final class CollectionKey {
   int get hashCode => value.hashCode;
 }
 
-typedef CollectionLoader =
-    Future<PostPage> Function(CollectionKey key, String? cursor);
+typedef CollectionLoader = Future<PostPage> Function(
+  CollectionKey key,
+  String? cursor,
+);
 
 class NoSupportedRatings implements Exception {}
 
@@ -115,6 +190,28 @@ Future<PostPage> loadCollection(
     key,
     service!.sourceById(key.sourceId).capabilities.ratings,
   );
+  Future<PostPage> search(List<String> tags, SortOrder sort) async {
+    final split = searchSplit(service!, key.sourceId, tags, sort);
+    final page = await engine.search(
+      request: SearchRequest(
+        sourceId: key.sourceId,
+        queryText: split.query,
+        sort: sort,
+        ratings: ratings(),
+        pageSize: 40,
+        cursor: cursor,
+      ),
+    );
+    if (split.local.isEmpty) return page;
+    return PostPage(
+      items: page.items
+          .where((post) => matchesTags(post, split.local))
+          .toList(),
+      nextCursor: page.nextCursor,
+      exhausted: page.exhausted,
+    );
+  }
+
   return switch (key.request) {
     FeedCollectionRequest(
       :final kind,
@@ -134,16 +231,7 @@ Future<PostPage> loadCollection(
           cursor: cursor,
         ),
       ),
-    TagSearchCollectionRequest(:final tags, :final sort) => engine.search(
-      request: SearchRequest(
-        sourceId: key.sourceId,
-        queryText: tags.join(' '),
-        sort: sort,
-        ratings: ratings(),
-        pageSize: 40,
-        cursor: cursor,
-      ),
-    ),
+    TagSearchCollectionRequest(:final tags, :final sort) => search(tags, sort),
     FavoritesCollectionRequest() => throw ArgumentError.value(
       key.value,
       'key',

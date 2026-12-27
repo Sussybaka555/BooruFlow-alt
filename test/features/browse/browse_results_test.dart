@@ -239,11 +239,8 @@ void main() {
     await settle(tester);
   }
 
-  final downloadButton = find.byWidgetPredicate(
-    (w) =>
-        w is FrostButton && w.label == t.postDetail.download ||
-        w is FrostMediaButton && w.label == t.postDetail.download,
-    description: 'a download button',
+  final favoriteButton = find.byWidgetPredicate(
+    (w) => w is FrostButton && w.label == t.favorites.add,
   );
 
   // 5.1: several feeds put a FrostTabBar into the page.
@@ -321,15 +318,15 @@ void main() {
     );
   }
 
-  // 5.1: the hover download button belongs to pointer density only.
-  testWidgets('pointer density shows the card hover download button', (
+  // 5.1: the hover favorite button belongs to pointer density only.
+  testWidgets('pointer density shows the card hover favorite button', (
     tester,
   ) async {
     select([_source('yande', name: 'Yande.re')]);
     await pumpPage(tester, const BrowsePage());
     final card = find.byType(BrowseCard).first;
     expect(
-      find.descendant(of: card, matching: downloadButton),
+      find.descendant(of: card, matching: favoriteButton),
       findsNothing,
       reason: 'not shown until the pointer is over the card',
     );
@@ -339,20 +336,20 @@ void main() {
     await mouse.moveTo(tester.getCenter(card));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.descendant(of: card, matching: downloadButton), findsOneWidget);
+    expect(find.descendant(of: card, matching: favoriteButton), findsOneWidget);
     expect(
-      downloadButton,
+      favoriteButton,
       findsOneWidget,
       reason: 'only the hovered card carries the one hover action',
     );
     await mouse.moveTo(Offset.zero);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.descendant(of: card, matching: downloadButton), findsNothing);
+    expect(find.descendant(of: card, matching: favoriteButton), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('touch density always shows the card download button', (
+  testWidgets('touch density always shows the card favorite button', (
     tester,
   ) async {
     select([_source('yande', name: 'Yande.re')]);
@@ -363,7 +360,7 @@ void main() {
       platform: TargetPlatform.android,
     );
     final card = find.byType(BrowseCard).first;
-    expect(find.descendant(of: card, matching: downloadButton), findsOneWidget);
+    expect(find.descendant(of: card, matching: favoriteButton), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

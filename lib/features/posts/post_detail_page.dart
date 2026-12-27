@@ -43,7 +43,7 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage>
     with TickerProviderStateMixin {
   late List<Post> _collection;
 
-  /// The post the page shows: the page the stacked pages last settled on.
+  /// The post the page shows: the nearest stacked page.
   late int _index;
 
   /// The page the stacked pages are heading to; [_index] once they settle.
@@ -219,7 +219,7 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage>
     if (pages == null || !pages.hasClients) {
       _show(index);
     } else if (animate && !MediaQuery.disableAnimationsOf(context)) {
-      // The pages report the change once they come to rest.
+      // The pager reports changes as each page comes into view.
       _target = index;
       unawaited(
         pages.animateToPage(
@@ -234,7 +234,7 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage>
     }
   }
 
-  /// Switches to the post at [index]: the page it settled on, or the one a
+  /// Switches to the post at [index]: the nearest page, or the one a
   /// key, a button or the viewer chose.
   void _show(int index) {
     if (index >= _collection.length) return;
@@ -515,7 +515,7 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage>
       ],
     );
     final actions = PostDetailActions(
-      key: const ValueKey('actions'),
+      key: ValueKey(('actions', key)),
       displayedFrame: _frame(post),
       post: post,
       onOpen: () => _presentation(post).requestOriginal(post),
@@ -567,7 +567,7 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage>
       information: _informationOf(_index, stacked: true),
       informationIdentity: _collection[_index].postKey,
       menu: _menu(post),
-      onSettled: _show,
+      onPageChanged: _show,
     );
   }
 

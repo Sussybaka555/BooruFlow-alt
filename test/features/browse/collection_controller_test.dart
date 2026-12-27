@@ -1,8 +1,10 @@
 import 'dart:async';
+
 import 'package:booruflow/features/browse/collection_logic.dart';
 import 'package:booruflow/src/rust/api/booru_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frost_data/frost_data.dart';
+
 import '../../support/browse_support.dart' show browsePost;
 
 CollectionKey key({
@@ -18,6 +20,45 @@ CollectionKey key({
 PostPage page({String? next, bool exhausted = false}) =>
     PostPage(items: const [], nextCursor: next, exhausted: exhausted);
 void main() {
+  test('anonymous Danbooru keeps a slot for order:favcount', () {
+    const query = 'mature_female large_breasts';
+    final split = splitSearch(
+      'danbooru',
+      query,
+      SortOrder.favorites,
+      anonymous: () => true,
+    );
+    expect(split.query, 'mature_female');
+    expect(split.local, ['large_breasts']);
+    expect(
+      splitSearch(
+        'danbooru',
+        query,
+        SortOrder.latest,
+        anonymous: () => true,
+      ).local,
+      isEmpty,
+    );
+    expect(
+      splitSearch(
+        'danbooru',
+        query,
+        SortOrder.favorites,
+        anonymous: () => false,
+      ).local,
+      isEmpty,
+    );
+    expect(
+      splitSearch(
+        'danbooru',
+        'sky cloud sun',
+        SortOrder.latest,
+        anonymous: () => true,
+      ).local,
+      ['sun'],
+    );
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
   test(
     'collection descriptors distinguish query, ratings and revision by value',
@@ -35,32 +76,29 @@ void main() {
       );
     },
   );
-  test(
-    'all-filtered pages continue beyond three pages until an actual result or end',
-    () async {
-      final cursors = <String?>[];
-      final source = PostListSource(
-        key(),
-        loader: (_, cursor) async {
-          cursors.add(cursor);
-          return cursors.length < 5
-              ? PostPage(
-                  items: [
-                    browsePost(cursors.length, rating: ContentRating.explicit),
-                  ],
-                  nextCursor: cursors.length.toString(),
-                  exhausted: false,
-                )
-              : PostPage(items: [browsePost(99)], exhausted: true);
-        },
-      );
-      await source.refresh();
-      expect(cursors, [null, '1', '2', '3', '4']);
-      expect(source.items.single.id, '99');
-      expect(source.hasMore, isFalse);
-      source.dispose();
-    },
-  );
+  test('all-filtered pages continue beyond three pages until an actual result or end', () async {
+    final cursors = <String?>[];
+    final source = PostListSource(
+      key(),
+      loader: (_, cursor) async {
+        cursors.add(cursor);
+        return cursors.length < 5
+            ? PostPage(
+                items: [
+                  browsePost(cursors.length, rating: ContentRating.explicit),
+                ],
+                nextCursor: cursors.length.toString(),
+                exhausted: false,
+              )
+            : PostPage(items: [browsePost(99)], exhausted: true);
+      },
+    );
+    await source.refresh();
+    expect(cursors, [null, '1', '2', '3', '4']);
+    expect(source.items.single.id, '99');
+    expect(source.hasMore, isFalse);
+    source.dispose();
+  });
   test('a finite empty ranking stops without another request', () async {
     var calls = 0;
     final source = PostListSource(

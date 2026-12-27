@@ -544,7 +544,7 @@ void main() {
         (start - tester.getRect(stageOf('1')).left) / 390;
 
     testWidgets('a sideways drag pages only the stage; the information '
-        'follows once it settles', (tester) async {
+        'follows the nearest page', (tester) async {
       final changes = <int>[];
       await pumpStacked(tester, changes: changes);
       final start = tester.getRect(stageOf('1')).left;
@@ -564,13 +564,10 @@ void main() {
       );
       expect(stageOf('2'), findsOneWidget, reason: 'the next page shows');
       expect(changes, isEmpty, reason: 'nothing switched yet');
-      // Past the middle of the page, the post is still the old one.
       await drag.moveBy(const Offset(-150, 0));
       await tester.pump();
       expect(start - tester.getRect(stageOf('1')).left, greaterThan(195));
-      expect(changes, isEmpty, reason: 'not at the midpoint');
-      expect(_tag('tag_1'), findsWidgets);
-      expect(_tag('tag_2'), findsNothing);
+      expect(changes, [1]);
       await drag.up();
       await _settle(tester);
       expect(changes, [1], reason: 'once, when the page has settled');
@@ -608,7 +605,7 @@ void main() {
       await drag.moveBy(const Offset(-20, 0));
       await drag.moveBy(const Offset(-250, 0));
       await tester.pump();
-      expect(fade('1'), findsOneWidget, reason: 'still the first post');
+      expect(fade('2'), findsOneWidget);
       await drag.up();
       await _settle(tester);
       expect(fade('2'), findsOneWidget);

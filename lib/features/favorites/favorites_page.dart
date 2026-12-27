@@ -28,6 +28,15 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage>
     with CollectionActions<FavoritesPage> {
   final _waterfall = GlobalKey<PostWaterfallState>();
 
+  final _filter = TextEditingController();
+  FavoriteSort _sort = FavoriteSort.newest;
+
+  @override
+  void dispose() {
+    _filter.dispose();
+    super.dispose();
+  }
+
   bool _busy = false;
 
   Future<void> _transfer({required bool importing}) async {
@@ -73,7 +82,10 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage>
   @override
   CollectionKey get collectionKey => CollectionKey(
     sourceId: _sourceId,
-    request: const FavoritesCollectionRequest(),
+    request: FavoritesCollectionRequest(
+      sort: _sort,
+      query: _filter.text.trim(),
+    ),
     // The rating filter is for discovery; a favorite is always listed.
     ratings: const [],
     revision: ref.read(booruSessionProvider).revision,
@@ -130,6 +142,14 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage>
         key: collectionKey,
         loader: ref.watch(favoritesRepositoryProvider).load,
       ),
+      filterBar: Padding(
+        padding: const EdgeInsets.symmetric(vertical: FrostGap.related),
+        child: FrostTextField(
+          controller: _filter,
+          label: 'Filter by tags (space-separated)',
+          onChanged: (_) => setState(() {}),
+        ),
+      ),
       header: (context, collection) => FrostPageHeader(
         title: FrostText(t.navigation.favorites),
         leading: [
@@ -155,6 +175,23 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage>
             ),
         ],
         actions: [
+          FrostToolbarItem.menu(
+            label: t.discovery.sort.title,
+            icon: appIcons.sort,
+            showsLabel: false,
+            entries: [
+              for (final order in FavoriteSort.values)
+                FrostMenuAction(
+                  switch (order) {
+                    FavoriteSort.newest => 'Recently added',
+                    FavoriteSort.oldest => 'Oldest added',
+                    FavoriteSort.score => t.discovery.sort.score,
+                  },
+                  checked: order == _sort,
+                  onSelected: () => setState(() => _sort = order),
+                ),
+            ],
+          ),
           FrostToolbarItem.action(
             icon: appIcons.download,
             label: t.batchDownload.title,

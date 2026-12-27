@@ -150,7 +150,7 @@ void main() {
     }
 
     testWidgets(
-      'touch: an undownloaded card always shows the download button',
+      'touch: an undownloaded card always shows the favorite button',
       (tester) async {
         await mountCard(
           tester,
@@ -158,12 +158,12 @@ void main() {
           downloads: [],
         );
         await tester.pump(const Duration(milliseconds: 300));
-        expect(labelled(t.postDetail.download), findsOneWidget);
+        expect(labelled(t.favorites.add), findsOneWidget);
         expect(savedMark(), findsNothing);
       },
     );
 
-    testWidgets('pointer: an undownloaded card shows download only on hover', (
+    testWidgets('pointer: an undownloaded card shows favorite only on hover', (
       tester,
     ) async {
       await mountCard(tester, platform: TargetPlatform.windows, downloads: []);
@@ -174,7 +174,7 @@ void main() {
       await mouse.moveTo(tester.getCenter(find.byType(BrowseCard)));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(labelled(t.postDetail.download), findsOneWidget);
+      expect(labelled(t.favorites.add), findsOneWidget);
       expect(savedMark(), findsNothing);
     });
 
@@ -200,7 +200,7 @@ void main() {
         downloads: [_download('1', DownloadStatus.failed)],
       );
       await tester.pump(const Duration(milliseconds: 300));
-      expect(labelled(t.postDetail.download), findsOneWidget);
+      expect(labelled(t.favorites.add), findsOneWidget);
     });
   });
 
